@@ -200,6 +200,10 @@ drawing as the robot):
 
 ![Mock-up of the labelled camera view](doc/images/tower-hunter-camera-mock.png)
 
+The camera picture is a continuous video stream, which competition rules
+don't allow (see the FTC Dashboard section above): `Dashboard.ENABLED = false`
+turns it off, and Tower Hunter still finds and hunts towers without it.
+
 Every setting is in the "Swerve Tower Hunter" group: which colours to hunt, the
 band, size and shape thresholds, how much of the top of the image to ignore
 (`ROI_TOP`, so people beyond the walls don't count; applied at init), and the

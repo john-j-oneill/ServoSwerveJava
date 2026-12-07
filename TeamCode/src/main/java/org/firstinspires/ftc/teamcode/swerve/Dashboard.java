@@ -53,8 +53,14 @@ public final class Dashboard {
         streamCamera(camera, 0);
     }
 
-    /** The same, sending at most {@code maxFps} pictures a second (0 for as many as there are). */
+    /**
+     * The same, sending at most {@code maxFps} pictures a second (0 for as
+     * many as there are). Does nothing when ENABLED is false.
+     */
     public static void streamCamera(CameraStreamSource camera, double maxFps) {
+        if (!ENABLED) {
+            return;
+        }
         FtcDashboard.getInstance().startCameraStream(camera, maxFps);
     }
 }

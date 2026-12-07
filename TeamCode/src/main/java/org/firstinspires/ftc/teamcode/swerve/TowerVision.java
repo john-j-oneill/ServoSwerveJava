@@ -36,7 +36,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * </ul>
  *
  * <p>Add it to the VisionPortal after the detectors, so it sees their results
- * for the same frame, and stream it (not the portal) to the Dashboard.
+ * for the same frame, and stream it (not the portal) to the Dashboard. With
+ * {@link Dashboard#ENABLED} false it still finds the towers, but skips the
+ * drawing.
  */
 public class TowerVision implements VisionProcessor, CameraStreamSource {
 
@@ -125,6 +127,10 @@ public class TowerVision implements VisionProcessor, CameraStreamSource {
         Result result = new Result(blobs, groups, towers, TowerFinder.closest(towers));
         latest.set(result);
 
+        if (!Dashboard.ENABLED) {
+            // Nobody will see the picture, so don't spend time drawing it.
+            return null;
+        }
         draw(frame, result);
         Bitmap bitmap = Bitmap.createBitmap(frame.width(), frame.height(), Bitmap.Config.RGB_565);
         Utils.matToBitmap(frame, bitmap);
