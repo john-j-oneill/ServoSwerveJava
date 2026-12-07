@@ -1,0 +1,24 @@
+package org.firstinspires.ftc.teamcode.swerve;
+
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
+/**
+ * Sends telemetry to FTC Dashboard as well as the Driver Station. Each
+ * OpMode starts with {@code telemetry = Dashboard.wrap(telemetry);}.
+ *
+ * <p>Needs the FTC Dashboard library in the project's Gradle files (see the
+ * README). Without it, make wrap() just {@code return telemetry;} and delete
+ * the two com.acmerobotics imports.
+ */
+public final class Dashboard {
+
+    private Dashboard() {
+    }
+
+    public static Telemetry wrap(Telemetry telemetry) {
+        return new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+    }
+}

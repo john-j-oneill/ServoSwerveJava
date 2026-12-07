@@ -1,0 +1,3860 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+<variables>
+<variable id=".rUy^Wwt]7ctAfen7?qd">X_Dim</variable>
+<variable id=")t]ycsTa#gb}#57[=A4[">Y_Dim</variable>
+<variable id="0#l/z+S}xclnw3~=3S{q">X_Strafe</variable>
+<variable id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</variable>
+<variable id="X111^QIjtK6B.B(A$tSX">Omega</variable>
+<variable id="RPn?bpL;;:L-y(-VSb;$">Angle</variable>
+<variable id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</variable>
+<variable id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</variable>
+<variable id="{ePRS.+M|sn#`dCqlX21">Kp</variable>
+<variable id="]z!XDNNh77N4j@07SEg@">Limit</variable>
+<variable id="M-{ejv0]x1ZN1KEbQ+5$">x</variable>
+<variable id="7XIkql$jC%UwRlicK=X5">y</variable>
+<variable id="v=y^qf[w;ZCC_)a9YP/P">Old</variable>
+<variable id="KPfC6}Y:]N83UjPTWP/)">New</variable>
+<variable id="[{kGX=;8}XW0@zNH);rb">Offset</variable>
+<variable id="4de=]}y8P+zgTO][aDxm">Target</variable>
+<variable id="jSROJc*XZk0_}_5#QbNS">Speed</variable>
+<variable id="BBTJ[Kl5Aw;`!PREgjnG">SSwerve0_Yaw</variable>
+<variable id="13x;RrRx(Kay|o?3^#2$">SSwerve1_Yaw</variable>
+<variable id="%TFgm.b3@Obq%QMRkFI6">SSwerve2_Yaw</variable>
+<variable id="Sida0aXz/,0APO(=!X95">SSwerve3_Yaw</variable>
+<variable id="BEfj?Fv1b#bJX`o=K#i4">RetVal</variable>
+<variable id="[.pAw0rC;@QmWxE_o*05">runtime</variable>
+<variable id="KZ/u$ZrkrTS_|{pl4B8#">Target_Servo</variable>
+<variable id="lH|2_p|ErqCgF/WoteM%">ServoGearRatio</variable>
+<variable id="eB!~_}2Z:_Kp-9Zgv^/S">Alt_Target_Servo</variable>
+<variable id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</variable>
+<variable id="k?zh^k_Orxi[sNPs.)Vz">yaw</variable>
+<variable id="+2Qv8oDa_v90|LL;eD!k">DriveSpeed</variable>
+<variable id="HV[N_ALp.l`exjAVD9{[">SSwerve0_Offset</variable>
+<variable id="Z7|T%}.3UUnf:}oP/r%8">SSwerve1_Offset</variable>
+<variable id="{o.7HCZ3rSlF[pj1.u,S">SSwerve2_Offset</variable>
+<variable id="(B^OBx;pH2msNS0ZODhD">SSwerve3_Offset</variable>
+<variable id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</variable>
+<variable id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</variable>
+<variable id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</variable>
+<variable id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</variable>
+<variable id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</variable>
+<variable id="qw%L904EFSM-Fb+HB1sr">Deadband</variable>
+<variable id="m|L6M)M._kzl0JT4V:+,">ChassisRadiusInches</variable>
+<variable id="wS}M!7XV/;RbLPjZ1h_2">TargetYaw</variable>
+<variable id="f[|z+8[jl=zf5wHqlXwF">Orientation</variable>
+<variable id="qSiT%Jhp3;F2NkwTp+{k">StrafeX</variable>
+<variable id="ywiAh0^6V!ODSp-X3lez">StrafeY</variable>
+</variables>
+<block type="procedures_defreturn" id="3B}.(`SK5lv.H#0;()34" x="1723" y="-807">
+<mutation statements="false">
+<arg name="X_Dim" varid=".rUy^Wwt]7ctAfen7?qd"/>
+<arg name="Y_Dim" varid=")t]ycsTa#gb}#57[=A4["/>
+<arg name="X_Strafe" varid="0#l/z+S}xclnw3~=3S{q"/>
+<arg name="Y_Strafe" varid="6Ktg!.e{S0vhc=a`)w)N"/>
+<arg name="Omega" varid="X111^QIjtK6B.B(A$tSX"/>
+</mutation>
+<field name="NAME">CalcAngle</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<value name="RETURN">
+<block type="math_arithmetic" id="1LC%CbjB2~[yJg~F1CnN">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number" id="z#Mmr/6pMTTC]Lv-pBu2">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="zF8gYUhFQ)q@49RF8/gT">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="OfsMl)O-DZ-:99;m;?`F">
+<field name="NUM">1</field>
+</shadow>
+<block type="misc_atan2" id="]DgaDI8D8cthcHEv)?~-">
+<value name="Y">
+<shadow type="math_number" id="l9`w{~sEDUW321[wqW(*">
+<field name="NUM">20</field>
+</shadow>
+<block type="procedures_callreturn" id="p.~%XxGgM{M~#yjtcn^P">
+<mutation name="GetVelY">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="uJ/gxflZ4N77_I.P{,~v">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="f%)_}o:k|=P`{zx|~S#]">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="$xtNqJ{~*8kTQSRpPc$r">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id=";sS_uZea`xzTJ?o8mQO1">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="X">
+<shadow type="math_number" id="WG{Y8{{^7p-H|7OsJ@[2">
+<field name="NUM">20</field>
+</shadow>
+<block type="procedures_callreturn" id="u]Lz89B7H`1$1SQkEtR/">
+<mutation name="GetVelX">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="qc=Apy{~=+RSOc0t|S5y">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="?7Z@kjcw7=6eqUKZ$fem">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="#iTK1?:jv=+HlIkSa+O,">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="fH/%8E(DiLxy/w/69,]b">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="a[p}*-3!i11-4d:Pgihe">
+<field name="NUM">180</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id=";{Ch~YV}SQ;%xSR*bekr">
+<field name="NUM">360</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="qr++25+7ZDzU6dzT0T@{" x="1730" y="-428">
+<mutation statements="false">
+<arg name="X_Dim" varid=".rUy^Wwt]7ctAfen7?qd"/>
+<arg name="Y_Dim" varid=")t]ycsTa#gb}#57[=A4["/>
+<arg name="X_Strafe" varid="0#l/z+S}xclnw3~=3S{q"/>
+<arg name="Y_Strafe" varid="6Ktg!.e{S0vhc=a`)w)N"/>
+<arg name="Omega" varid="X111^QIjtK6B.B(A$tSX"/>
+</mutation>
+<field name="NAME">CalcSpeed</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<value name="RETURN">
+<block type="procedures_callreturn" id="dmX3K%6HwDd}|e!t]G7q">
+<mutation name="TwoNorm">
+<arg name="x"/>
+<arg name="y"/>
+</mutation>
+<value name="ARG0">
+<block type="procedures_callreturn" id="?#pHy0{.85HffLZ6wf0x">
+<mutation name="GetVelX">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="morm^qn,{yqZW}d6G%k.">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="R1hhj:kZZ1%R~ODB6}Lc">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="~gBQ7*~H/2jyxGG1HZ9O">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="!=aQ%(?qA%O!nv-:0F_;">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id="pE#6}nNFK9knS?^8/n6j">
+<mutation name="GetVelY">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="ouQ=}unHh(G^Ifz/:Xzs">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="P}+O:~#MrUsW18BWb.J+">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="Os}^?w?[8Ebe6dzvv42/">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="NsOUl1eLt2HzT=Fopasq">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="0nl.K*f.Yn{oqct{E!Z5" x="706" y="-350">
+<mutation statements="false">
+<arg name="Angle" varid="RPn?bpL;;:L-y(-VSb;$"/>
+</mutation>
+<field name="NAME">WrapAngle</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<value name="RETURN">
+<block type="misc_atan2" id="Evfa^ICERs.6ILKRrzG!">
+<value name="Y">
+<shadow type="math_number" id="AN7BfOxMR^||!Sn=z,UH">
+<field name="NUM">20</field>
+</shadow>
+<block type="math_trig" id="-/P4gi:[MFh?^jhNl@/q">
+<field name="OP">SIN</field>
+<value name="NUM">
+<shadow type="math_number" id="ZO.N`w=P}(E3+dvao?BY">
+<field name="NUM">45</field>
+</shadow>
+<block type="variables_get" id="[[KCRO2RiLo%pE721bYa">
+<field name="VAR" id="RPn?bpL;;:L-y(-VSb;$">Angle</field>
+</block>
+</value>
+</block>
+</value>
+<value name="X">
+<shadow type="math_number" id="V?y7b]q,^qd!/-^1oV@j">
+<field name="NUM">20</field>
+</shadow>
+<block type="math_trig" id=".}H1_SW6L(%PAf3z4O=U">
+<field name="OP">COS</field>
+<value name="NUM">
+<shadow type="math_number" id="H_(;8;d[Xbyf{X-[!M)H">
+<field name="NUM">45</field>
+</shadow>
+<block type="variables_get" id="oV?y#TZ/pGX3@{0*D})o">
+<field name="VAR" id="RPn?bpL;;:L-y(-VSb;$">Angle</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="!AUjN)xj^;?(9;P/M2IL" x="718" y="-218">
+<mutation>
+<arg name="TargetAngleDeg" varid="2W@yhc3@YEyuWAp[+h[6"/>
+<arg name="MeasuredAngleDeg" varid="Z5`_[(vucvIl,{U{N0Q1"/>
+<arg name="Kp" varid="{ePRS.+M|sn#`dCqlX21"/>
+<arg name="Limit" varid="]z!XDNNh77N4j@07SEg@"/>
+</mutation>
+<field name="NAME">AngleController</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="variables_set" id="J2wr*Mcl.D]DC(6jfcB3">
+<field name="VAR" id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</field>
+<value name="VALUE">
+<block type="procedures_callreturn" id="Re5d2?q?vw+Coh-#,T],">
+<mutation name="WrapAngle">
+<arg name="Angle"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="t^3n(%)n;GaiW(?448kb">
+<field name="VAR" id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="To1/HXkhR,EtI%)[^`S6">
+<field name="VAR" id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</field>
+<value name="VALUE">
+<block type="procedures_callreturn" id="^FAZ$1ZEP22bhoT%Xtek">
+<mutation name="WrapAngle">
+<arg name="Angle"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="lvJ:2bw_Z;(~qb:xI5GU">
+<field name="VAR" id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="controls_if" id="v#DL6u^#}$q3s2$gcSQ9">
+<mutation elseif="1" else="1"/>
+<value name="IF0">
+<block type="logic_compare" id="n5aG^G!P%Po+R87{6+pv">
+<field name="OP">GT</field>
+<value name="A">
+<block type="math_arithmetic" id="11;rP5.M_K+{aVm6aC3/">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="|OP)BW@GcPa)RnRqlBiS">
+<field name="VAR" id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="?%]T[-n#S,!(D8.VU=sR">
+<field name="VAR" id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id=":AB8Yqlx!6A(~]w]pd!Z">
+<field name="NUM">180</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="woZgtjW6o{MSX]@XZm4s">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="*oM/g:p1]1mK~$-C/Ust">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="zYu;qXO7.:c40/1gmLK#">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="}_b`q_Va=X:NeOtdHTGE">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id=":3,gMEw=!hIz,)6(OcmV">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="tb[2LSD9p!0#n8dtkmXY">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="q~%5jq6QK8A|f7j26;gc">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="q?3Pt22~UB(9r4~#E#I{">
+<field name="VAR" id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="i+rIK/UDFt=6Q:EW5`N,">
+<field name="VAR" id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="m%-/[Q8$W9;n^]Y,1*fB">
+<field name="NUM">360</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="+wbIp{RseQ9WUf@(gqcj">
+<field name="VAR" id="{ePRS.+M|sn#`dCqlX21">Kp</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+<value name="IF1">
+<block type="logic_compare" id="@UXn6SP6;(NZC4o%_lzq">
+<field name="OP">LT</field>
+<value name="A">
+<block type="math_arithmetic" id="U#;-E1Nz|RMb{H%;bIiP">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="@Lj_{][$9:$36|Uj])_o">
+<field name="VAR" id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="Zz]W[I~}v+)oQj`u.7UP">
+<field name="VAR" id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="~9s[OERJ,$b3D8dFD=YQ">
+<field name="NUM">-180</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO1">
+<block type="variables_set" id="ZE2^JAPld^T4cZjxlbZG">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="OUX--%^IZsY($EJtLna^">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="v7R,UR7+N_|fS6BjTT*z">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="hi^Qcn)[dQ_kczva;Du;">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="rEW-;br}8m|=#3CN#:OL">
+<field name="VAR" id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="$3$k=/#NngWe]C6_?BP=">
+<field name="VAR" id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="g)VRZk/[;g}.Ixx~=9_=">
+<field name="NUM">360</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="IcXWy5RP(!nVCZ-.^d]7">
+<field name="VAR" id="{ePRS.+M|sn#`dCqlX21">Kp</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="variables_set" id="Del4%GoVp:Tmya9VGjh?">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="W}/hp:@T;~P8Y6#%x.xx">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="#HQO+x0~uQ^qdh^Krk/R">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="mlHO{+xdGkmH:`DQ-I=*">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number" id="j]gC4UcG,S{]Xv=bvtAU">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="wkG}??6*l3=6*;*+!mfD">
+<field name="VAR" id="2W@yhc3@YEyuWAp[+h[6">TargetAngleDeg</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="=;Wz(4ENG`QMaU(ZeenB">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="+:]p`xB|a;y(~L,@peFV">
+<field name="VAR" id="Z5`_[(vucvIl,{U{N0Q1">MeasuredAngleDeg</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="~D2mD|t^+?fhN}zm,YcW">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="gFV{.V)a|^UDvJbag@zG">
+<field name="VAR" id="{ePRS.+M|sn#`dCqlX21">Kp</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="}4{cW/$8C8RpZvaJ46ol">
+<mutation elseif="1"/>
+<value name="IF0">
+<block type="logic_compare" id="tAWXI1ITf4$f2057j{};">
+<field name="OP">GT</field>
+<value name="A">
+<block type="variables_get" id="8~|{v0fA=n[3jc,~|wgP">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+</block>
+</value>
+<value name="B">
+<block type="variables_get" id="mA7pM4_b~5w6_VRb%[I.">
+<field name="VAR" id="]z!XDNNh77N4j@07SEg@">Limit</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="Cw3-`EYVB)eM~Rsm7aui">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="variables_get" id="(76EXqx(kCEiHtF|=,me">
+<field name="VAR" id="]z!XDNNh77N4j@07SEg@">Limit</field>
+</block>
+</value>
+</block>
+</statement>
+<value name="IF1">
+<block type="logic_compare" id="pR*9-#=hs9pjZcLVQLaE">
+<field name="OP">LT</field>
+<value name="A">
+<block type="variables_get" id="lr]ys?U%YSaQJ_fx;d]t">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+</block>
+</value>
+<value name="B">
+<block type="math_single" id="d8nrE?~pfG2R*o*]cm!f">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="*S{)8-/7o$Nj_?1#EGHP">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="d4RUU{{85l$B,nc{dvy;">
+<field name="VAR" id="]z!XDNNh77N4j@07SEg@">Limit</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO1">
+<block type="variables_set" id="I-/xln3Ge8t4j@nt8BUp">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="math_single" id="dUz5uwapke8FSe)9y}9a">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="49/VI-5p=-BL8?=Dm]hQ">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="I,@IZJ1y$F+tsHmqa3Wf">
+<field name="VAR" id="]z!XDNNh77N4j@07SEg@">Limit</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<value name="RETURN">
+<block type="variables_get" id="-ud8~3/2h6U`S@Rf0r:*">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="1]ju@W{P;[y~*^`VirF-" x="1715" y="-47">
+<mutation statements="false">
+<arg name="x" varid="M-{ejv0]x1ZN1KEbQ+5$"/>
+<arg name="y" varid="7XIkql$jC%UwRlicK=X5"/>
+</mutation>
+<field name="NAME">TwoNorm</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<value name="RETURN">
+<block type="math_single" id="k}euP46T!).kC)wR6SHa">
+<field name="OP">ROOT</field>
+<value name="NUM">
+<shadow type="math_number" id="THXy)x#/-O6s(#bRco4V">
+<field name="NUM">9</field>
+</shadow>
+<block type="math_arithmetic" id=";8elMAnzC^Oh_A!-b:!q">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="2Fx9|~6nBLp{iuvLCe(V">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="[c%C/3MBDG2jUlrs(m-$">
+<field name="OP">POWER</field>
+<value name="A">
+<shadow type="math_number" id="ADiP{3^([w)+6?G(_{k6">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="A!T}!}{OE;:K#bxbL8*c">
+<field name="VAR" id="M-{ejv0]x1ZN1KEbQ+5$">x</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="!!iXx{ADIDDdoD?)nDIM">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="s,-1D4a(h$L/~K:;cSOY">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="WY=WrkKsHmg^iw`vl]L(">
+<field name="OP">POWER</field>
+<value name="A">
+<shadow type="math_number" id="(EEfU0s*9`Gb`U#MS)M=">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="q}6bUFH06PW~ET8FaK+J">
+<field name="VAR" id="7XIkql$jC%UwRlicK=X5">y</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="XJDU1*V7#XMgzKDEK6O,">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="!.TzQ:@)josfhOvO!YNs" x="1719" y="50">
+<mutation statements="false">
+<arg name="X_Dim" varid=".rUy^Wwt]7ctAfen7?qd"/>
+<arg name="Y_Dim" varid=")t]ycsTa#gb}#57[=A4["/>
+<arg name="X_Strafe" varid="0#l/z+S}xclnw3~=3S{q"/>
+<arg name="Omega" varid="X111^QIjtK6B.B(A$tSX"/>
+</mutation>
+<field name="NAME">GetVelX</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<value name="RETURN">
+<block type="math_arithmetic" id="a1{;rA8L.7gBtBT([#}p">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="Pi]F6i+$eY$:3cLc;to,">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="/YqBvL(I7I!T}aBC;D+m">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="|H?fA(tQK^UcuwI4,!r+">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="G+Qfaj}cG?ivDr.Rtp[*">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="^hM|t]XG5)yF;8}rirzn">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_trig" id="]G9k@G|(*Bl]JE+FyZ=b">
+<field name="OP">COS</field>
+<value name="NUM">
+<shadow type="math_number" id="C*,Mwa6x3bTC#|pH;;^j">
+<field name="NUM">45</field>
+</shadow>
+<block type="math_arithmetic" id="L0ik!T;=:A;Z%wCLSmW_">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="#(q+-ulCA6V.6[g!jpH+">
+<field name="NUM">1</field>
+</shadow>
+<block type="misc_atan2" id="i*rgCxHKvD]V$?:0vr+(">
+<value name="Y">
+<shadow type="math_number" id="E#St7x+F1fcY?fTaPx9^">
+<field name="NUM">20</field>
+</shadow>
+<block type="variables_get" id="0L9Zm;]DJlNq-5ZB,(t|">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+<value name="X">
+<shadow type="math_number" id="^`i5l9kiTBHnV?5aw!d0">
+<field name="NUM">20</field>
+</shadow>
+<block type="variables_get" id="J$]*EG6Q6jgZ})kGz];h">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="/%:NC1yoI|`Dgqy*Z14*">
+<field name="NUM">90</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="jP=6|LPK0_Fw~KE_)Mu+">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="M!#OR+~WM/g$:0s2hZ(u">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="dF]HB(Z4SZ*Mf5M.XE[G">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="xyHm_j`TdOM=oAaeX(^Q">
+<mutation name="TwoNorm">
+<arg name="x"/>
+<arg name="y"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="U~=a6k^Hb?e4Z$.R].8R">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="h%/Zuc9ly@sG1H|MC6]j">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="o/{*=ptZGxO{:xgJEg2U">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="H:*#;dtp-Kr*}DJkCIYy">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="^f1k,*0bJ1~?|QE7$V@c" x="1716" y="201">
+<mutation statements="false">
+<arg name="X_Dim" varid=".rUy^Wwt]7ctAfen7?qd"/>
+<arg name="Y_Dim" varid=")t]ycsTa#gb}#57[=A4["/>
+<arg name="Y_Strafe" varid="6Ktg!.e{S0vhc=a`)w)N"/>
+<arg name="Omega" varid="X111^QIjtK6B.B(A$tSX"/>
+</mutation>
+<field name="NAME">GetVelY</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<value name="RETURN">
+<block type="math_arithmetic" id="?f=DrV296)TY.X@%|g#M">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="C=cY6)u2O?$Xx:rW3)^K">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="/Fz^1HYl@8hV:=t7Fpx1">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="_:{lYRi]OEn3rR7UGP(P">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_trig" id="Q^!?F5ml^wBtzx-G1]?E">
+<field name="OP">SIN</field>
+<value name="NUM">
+<shadow type="math_number" id="ZQ6C1EZm$avh~?]A~l%,">
+<field name="NUM">45</field>
+</shadow>
+<block type="math_arithmetic" id="pfn[#Tn6/bQs=mwL)qPB">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id=".T/f8PH-/x.#:Qz)ekwO">
+<field name="NUM">1</field>
+</shadow>
+<block type="misc_atan2" id="Da$!.X/Ycg.6{~Vfg+2v">
+<value name="Y">
+<shadow type="math_number">
+<field name="NUM">20</field>
+</shadow>
+<block type="variables_get" id="xOlytjeGjv:du,%dVcNd">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+<value name="X">
+<shadow type="math_number">
+<field name="NUM">20</field>
+</shadow>
+<block type="variables_get" id="k,:STFCQd{xgu23z64yj">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="t)siW_2,V{q|Q||T9.+y">
+<field name="NUM">90</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="P3~t%AX-@n,Xvm3ko%`}">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="!961~2UC0a*iu0k3d8y1">
+<mutation name="TwoNorm">
+<arg name="x"/>
+<arg name="y"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="P7qSC*}ofx]HNTBt3s2@">
+<field name="VAR" id=".rUy^Wwt]7ctAfen7?qd">X_Dim</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="1RGxqX_kxDp,c%_D1~zk">
+<field name="VAR" id=")t]ycsTa#gb}#57[=A4[">Y_Dim</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="h^YvG(phvnsi/Z}|.HdR">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+<block type="procedures_defnoreturn" id="OpN8!1beqW{8Bw6M/?m+" deletable="false" x="-90" y="390">
+<field name="NAME">runOpMode</field>
+<comment pinned="true" h="360" w="701">This OpMode illustrates driving a 4-motor Omni-Directional (or Holonomic) robot.
+This code will work with either a Mecanum-Drive or an X-Drive train.
+Note that a Mecanum drive must display an X roller-pattern when viewed from above.
+
+Also note that it is critical to set the correct rotation direction for each motor.  See details below.
+
+Holonomic drives provide the ability for the robot to move in three axes (directions) simultaneously.
+Each motion axis is controlled by one Joystick axis.
+
+1) Axial -- Driving forward and backward -- Left-joystick Forward/Backward
+2) Lateral -- Strafing right and left -- Left-joystick Right and Left
+3) Yaw -- Rotating Clockwise and counter clockwise -- Right-joystick Right and Left
+
+This code is written assuming that the right-side motors need to be reversed for the robot to drive forward.
+When you first test your robot, if it moves backward when you push the left stick forward, then you must flip
+the direction of all 4 motors (see code below).</comment>
+<data>{"commentPositionLeft":-21,"commentPositionTop":-379}</data>
+<statement name="STACK">
+<block type="variables_set" id="KMq1Y7dl9q#:k{9#`#V/">
+<field name="VAR" id="[.pAw0rC;@QmWxE_o*05">runtime</field>
+<value name="VALUE">
+<block type="elapsedTime2_create" id="sZzX2b(07D4;vJN,Im~4"/>
+</value>
+<next>
+<block type="comment" id="wm/fUE^4|rEhGSB})gN+">
+<field name="COMMENT">&lt;--- Click blue icon to see important note re. testing motor directions.</field>
+<comment pinned="false" h="331" w="755">########################################################################################
+!!!            IMPORTANT Drive Information. Test your motor directions.            !!!!!
+########################################################################################
+
+Most robots need the motors on one side to be reversed to drive forward.
+The motor reversals shown here are for a "direct drive" robot (the wheels turn the same direction as the motor shaft).
+
+If your robot has additional gear reductions or uses a right-angled drive, it's important to ensure
+that your motors are turning in the correct direction.  So, start out with the reversals here, BUT
+when you first test your robot, push the left joystick forward and observe the direction the wheels turn.
+
+Reverse the direction (flip FORWARD &lt;-&gt; REVERSE ) of any wheel that runs backward.
+Keep testing until ALL the wheels move the robot forward when you push the left joystick forward.</comment>
+<data>{"commentPositionLeft":217,"commentPositionTop":-259}</data>
+<next>
+<block type="dcMotor_setProperty_Direction" id="eq?6z=8[X(p{)!kj=ljm">
+<field name="IDENTIFIER">Swerve0AsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"Swerve0"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="fA5KX5L@6hypglpOh=^Z">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="gOic0grHo]9$s{C+aCU7">
+<field name="IDENTIFIER">Swerve1AsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"Swerve1"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id=":EJJkhX`?DuRjn=0J3a.">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="moG^)wr%:b#e+;}l8q.M">
+<field name="IDENTIFIER">Swerve2AsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"Swerve2"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="1ieRtIu(?KJY-W#5)em,">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="=c`?5^m?HdXPMYXus?ns">
+<field name="IDENTIFIER">Swerve3AsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"Swerve3"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="fU~42G2~0]CW`~Dm=43/">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_RunMode" id="{[*;i/85G7Iv-)i2_[S6">
+<field name="IDENTIFIER">Swerve0AsDcMotor</field>
+<field name="PROP">Mode</field>
+<data>{"IDENTIFIER":"Swerve0"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_runMode" id="aPK:lIhiIE1?K,^j-Lx?">
+<field name="RUN_MODE">RUN_USING_ENCODER</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_RunMode" id=")D,t3k#%c7v~E}),)]@q">
+<field name="IDENTIFIER">Swerve1AsDcMotor</field>
+<field name="PROP">Mode</field>
+<data>{"IDENTIFIER":"Swerve1"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_runMode" id="x#%]c^]t:osTDE]?H=aM">
+<field name="RUN_MODE">RUN_USING_ENCODER</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_RunMode" id="N^YiDLN|cK{*X@Y%Cz;}">
+<field name="IDENTIFIER">Swerve2AsDcMotor</field>
+<field name="PROP">Mode</field>
+<data>{"IDENTIFIER":"Swerve2"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_runMode" id="20XCK:Ktd?0tPo%gG2[=">
+<field name="RUN_MODE">RUN_USING_ENCODER</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_RunMode" id="w)1GQva9Kq#IM7%;BOhE">
+<field name="IDENTIFIER">Swerve3AsDcMotor</field>
+<field name="PROP">Mode</field>
+<data>{"IDENTIFIER":"Swerve3"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_runMode" id="/gqZIafu4e(VMd0#aod)">
+<field name="RUN_MODE">RUN_USING_ENCODER</field>
+</shadow>
+</value>
+<next>
+<block type="variables_set" id="7CnJ6+9qLO2TwzH:EWTr">
+<field name="VAR" id="HV[N_ALp.l`exjAVD9{[">SSwerve0_Offset</field>
+<value name="VALUE">
+<block type="math_number" id="!f(;E,h:4ozP)$O$La*0">
+<field name="NUM">0.45</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="c*sZ$C8[kmp7pNv%eM%3">
+<field name="VAR" id="Z7|T%}.3UUnf:}oP/r%8">SSwerve1_Offset</field>
+<value name="VALUE">
+<block type="math_number" id="0aYC_N`qds{efp:uskf.">
+<field name="NUM">0.11</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="EL!2XC*N}wOVEc}E4SY:">
+<field name="VAR" id="{o.7HCZ3rSlF[pj1.u,S">SSwerve2_Offset</field>
+<value name="VALUE">
+<block type="math_number" id="ri~t2M0T14)]AJ=QPRBx">
+<field name="NUM">0.92</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="K@LBcN}U[K4JRt3on[_T">
+<field name="VAR" id="(B^OBx;pH2msNS0ZODhD">SSwerve3_Offset</field>
+<value name="VALUE">
+<block type="math_number" id="sf+V1vxJY@t+qPXMC+zU">
+<field name="NUM">0.55</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="Rf+X1Dhx^hDXRp6drxL3">
+<field name="VAR" id="lH|2_p|ErqCgF/WoteM%">ServoGearRatio</field>
+<value name="VALUE">
+<block type="math_number" id="7;LmnBdh|FEIbX(3A!K_">
+<field name="NUM">1.08</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="C=(7WAF!;agtX6G#G)wv">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+<value name="VALUE">
+<block type="math_number" id="@xcx31Eb(Oixhfo{T~]8">
+<field name="NUM">0.1</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="`b*dhj)NEC~C9+uGsLe0">
+<field name="VAR" id="qw%L904EFSM-Fb+HB1sr">Deadband</field>
+<value name="VALUE">
+<block type="math_number" id="53Fe?k3{rKa}?M2~5p!c">
+<field name="NUM">0.1</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="YMQy)h1|(mwmTs[neVJ?">
+<field name="VAR" id="m|L6M)M._kzl0JT4V:+,">ChassisRadiusInches</field>
+<value name="VALUE">
+<block type="math_number" id="f%+F=!{l/tx?Rgs6W0jJ">
+<field name="NUM">6.5</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="UKgJ0aWlXfU?[e5JgG}g">
+<field name="VAR" id="wS}M!7XV/;RbLPjZ1h_2">TargetYaw</field>
+<value name="VALUE">
+<block type="math_number" id="u1zw)P-R6g/Tb./QQTzx">
+<field name="NUM">0</field>
+</block>
+</value>
+<next>
+<block type="imu_initialize" id="vr3T8yWSzAD/L61Lsu,_">
+<field name="IDENTIFIER">imuAsIMU</field>
+<data>{"IDENTIFIER":"imu"}</data>
+<value name="PARAMETERS">
+<block type="imuParameters_create" id="mL@#e2L$ic/@04vZmPde">
+<value name="IMU_ORIENTATION_ON_ROBOT">
+<block type="revHubOrientationOnRobot_create1" id="}45E{p,|3=qN;:,{Jhta">
+<comment pinned="false" h="150" w="325">Create a RevHubOrientationOnRobot object for use with an IMU in a REV Robotics Control Hub or Expansion Hub, specifying the hub's orientation on the robot via the direction that the REV Robotics logo is facing and the direction that the USB ports are facing.</comment>
+<value name="LOGO_FACING_DIRECTION">
+<shadow type="revHubOrientationOnRobot_typedEnum_logoFacingDirection" id="qY[4yBs:ia5afv|ji|?d">
+<field name="LOGO_FACING_DIRECTION">UP</field>
+</shadow>
+</value>
+<value name="USB_FACING_DIRECTION">
+<shadow type="revHubOrientationOnRobot_typedEnum_usbFacingDirection" id="8Z0/eKuVmD(gEDxaVBBd">
+<field name="USB_FACING_DIRECTION">FORWARD</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="yZ;(w:4Zz-]iv%sbRp5Y">
+<field name="COMMENT">Wait for the game to start (driver presses START)</field>
+<next>
+<block type="telemetry_addTextData_All" id="a.kwb6Bf4W0Ml6L?wVrO">
+<value name="KEY">
+<shadow type="text" id="$pcuLH_2p@qilBTN:cj*">
+<field name="TEXT">Status</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="sIdp9F^/XakOw5H#gHwH">
+<field name="TEXT">Initialized</field>
+</shadow>
+</value>
+<next>
+<block type="linearOpMode_waitForStart" id=":K8^U;yjvZn8aWa~t|#1">
+<next>
+<block type="elapsedTime2_reset" id="Q9]V70g,8dyNGh~`|Tu1">
+<value name="ELAPSED_TIME">
+<block type="variables_get" id="S,t[%a..*HWEueJcIz:9">
+<field name="VAR" id="[.pAw0rC;@QmWxE_o*05">runtime</field>
+</block>
+</value>
+<next>
+<block type="comment" id="!@3d,RrH.g;UWr@grE7;">
+<field name="COMMENT">Run until the end of the match (driver presses STOP)</field>
+<next>
+<block type="controls_whileUntil" id=";?u-rJ#FN3IEUo%rzP0!">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="linearOpMode_opModeIsActive" id="-(|WoGbw`fofYl;9=5+0"/>
+</value>
+<statement name="DO">
+<block type="comment" id="bwiOyw^59}Vl*q^]I#JB">
+<field name="COMMENT">POV Mode uses left joystick to go forward &amp; strafe, and right joystick to rotate.</field>
+<next>
+<block type="comment" id="j%/]x0!:SV!7p5sYtU9W">
+<field name="COMMENT">Note: pushing stick forward gives negative value</field>
+<next>
+<block type="controls_if" id="no]%k4J~(5jH%OHKUR4N">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="hZT0Z+TuY%*sK#G0YmFj">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">Y</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="imu_resetYaw" id="3#a^f90Lo#]6!3VIg6FY">
+<field name="IDENTIFIER">imuAsIMU</field>
+<data>{"IDENTIFIER":"imu"}</data>
+</block>
+</statement>
+<next>
+<block type="variables_set" id="gOeoR;MakCpIG2.-ZjJ#">
+<field name="VAR" id="f[|z+8[jl=zf5wHqlXwF">Orientation</field>
+<value name="VALUE">
+<block type="imu_getProperty_YawPitchRollAngles" id="O9i9(Wa(N}zMSp@3bIg!">
+<field name="IDENTIFIER">imuAsIMU</field>
+<field name="PROP">RobotYawPitchRollAngles</field>
+<data>{"IDENTIFIER":"imu"}</data>
+</block>
+</value>
+<next>
+<block type="controls_if" id="$#(*%M_6z+}OY2h?3Z~:">
+<mutation else="1"/>
+<value name="IF0">
+<block type="logic_compare" id="9)!E4.TL;S~{g=z16t_F">
+<field name="OP">GT</field>
+<value name="A">
+<block type="gamepad_getProperty_Number" id="h[yaue.RO.z/F;{0=K/[">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">LeftTrigger</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="r0.FV8)_=[Tmd@Ybb(Z^">
+<field name="NUM">0.2</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="AsY$ka.f_(wr::s:q4jy">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="PFg7N!ZVUhERhC]6o-4{">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number" id="~i+dD$5swMYs3nxWb)pa">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="d626o$F,:D0teiq[d1s;">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">LeftTrigger</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="r^2eGSM[!?#zSGm?]i9X">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="variables_set" id="F-Pmwf`}2_W*GyjU$Ahb">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+<value name="VALUE">
+<block type="math_number" id="ja^3EQov??_~Rp(E8*h[">
+<field name="NUM">0.1</field>
+</block>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="rHja%42Ixz%N98ICJw4j">
+<mutation else="1"/>
+<value name="IF0">
+<block type="logic_compare" id=";%F$LmQZs$D;h3K|^zkY">
+<field name="OP">GT</field>
+<value name="A">
+<block type="gamepad_getProperty_Number" id="{Ky5VEm~Z6/09JA*C(P}">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">RightTrigger</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="Ci=Z@NLKV`YdF,I]hS_o">
+<field name="NUM">0.5</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="gamepad_setLedColor" id="j/Kb|JDY,(8!PN~6|tom">
+<field name="IDENTIFIER">gamepad2</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+<value name="RED">
+<shadow type="math_number" id="2$1`f30~%nDqjbEvmu*=">
+<field name="NUM">0</field>
+</shadow>
+</value>
+<value name="GREEN">
+<shadow type="math_number" id="Xj@w/9JcSsBnWedIf%j4">
+<field name="NUM">0</field>
+</shadow>
+</value>
+<value name="BLUE">
+<shadow type="math_number" id="`:L7uMW@l]o[i9svHH~P">
+<field name="NUM">1</field>
+</shadow>
+</value>
+<value name="MILLISECONDS">
+<shadow type="math_number" id="I3W,UZB$X^mH[@kxFpgx">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_LED_DURATION_CONTINUOUS" id="`k878(/|,t9BUU+D,}[Q"/>
+</value>
+<next>
+<block type="telemetry_addLine" id="c(+wP$xT~Y0K~D6%:Oz9">
+<value name="TEXT">
+<shadow type="text" id="to{g*hWQc{K:;X^_WU$3">
+<field name="TEXT">Controller Override</field>
+</shadow>
+</value>
+<next>
+<block type="variables_set" id="3Qj{S1cKYhawE]s^_3a,">
+<field name="VAR" id="qSiT%Jhp3;F2NkwTp+{k">StrafeX</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="!L|tuf[J8myoq:wL.aP#">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="B-xD|.bY]d_9}m]D{ep7">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="Wt%;YZ-CbXeNsO1Yk5Vl">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">LeftStickX</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="2yE:+ZR)UfX;*R3aDybB">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="rwbT]mW%=zIxZ$bY:G^!">
+<field name="VAR" id="ywiAh0^6V!ODSp-X3lez">StrafeY</field>
+<value name="VALUE">
+<block type="math_single" id="K$2#ylXXhe4Gi,Fn,:rX">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="K)]?z]lcQDl|$N$}jLvg">
+<field name="NUM">9</field>
+</shadow>
+<block type="math_arithmetic" id="-^kq%6MCl=O8/xz(8U?v">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="H)VAo,JJSlIJhiD-VSke">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="U(dYVPdTCo=.kaJB{j.A">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="(9is60i(`Sa}u0k6dI7l">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="so]V(sUAy-g(7`jz.5%H">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</field>
+<value name="VALUE">
+<block type="math_single" id="ZD~G8n2QAZTimnuMHdRH">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="2Q7u%kx:f}@.}1Y/CYf+">
+<field name="NUM">9</field>
+</shadow>
+<block type="math_arithmetic" id="oUkPZwtu!8|hKZpd4IO#">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number" id="N=z!=?vxawjEQx-OVA{k">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="{x9COhoRKXY%mi6+EgFu">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="[MOpq!eMZ98e/^p%6%yq">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="9N@vk~2iS+{Gtr2BWtDt">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">RightStickX</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="zHIq]$#1@i;G1,?{,N3P">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="XlrRwde9olaiDVJic_Ka">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="FQs3:CvDu|etAu)~B-5G">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="gamepad_setLedColor" id="he0g`6Hl]UK6mTJH7Bjz">
+<field name="IDENTIFIER">gamepad2</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+<value name="RED">
+<shadow type="math_number" id="h41B-X80q$Z=f,};}rkY">
+<field name="NUM">0</field>
+</shadow>
+</value>
+<value name="GREEN">
+<shadow type="math_number" id="nvKNeh+ma.da?(dgp3$(">
+<field name="NUM">1</field>
+</shadow>
+</value>
+<value name="BLUE">
+<shadow type="math_number" id="C!a^K#2NjZz3@oipBQ.1">
+<field name="NUM">0</field>
+</shadow>
+</value>
+<value name="MILLISECONDS">
+<shadow type="math_number" id="?5?/j:F%[8R=dm@/srI?">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_LED_DURATION_CONTINUOUS" id="xUHg[pV05#{2|q;f0G=L"/>
+</value>
+<next>
+<block type="variables_set" id="OzO5COJxhHKM0NZDG9Br">
+<field name="VAR" id="qSiT%Jhp3;F2NkwTp+{k">StrafeX</field>
+<value name="VALUE">
+<block type="math_number" id=".z_^V0$NFu(52~8165iD">
+<field name="NUM">0</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="_R.N}^JyJ._|0uIqum]P">
+<field name="VAR" id="ywiAh0^6V!ODSp-X3lez">StrafeY</field>
+<value name="VALUE">
+<block type="math_number" id="j8P*yIZ$V!Wl;Kj9n}3d">
+<field name="NUM">0</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="]*}w5gz(M+kw`3l8f%e#">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</field>
+<value name="VALUE">
+<block type="math_number" id=",zg9W1YsAvmRC7F:D#e_">
+<field name="NUM">0</field>
+</block>
+</value>
+<next>
+<block type="controls_if" id="+]G.qksd)=7RM2XAVvBZ">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="UJf,5$}tKPKXzr5b$7?L">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="wDk_udMV4M6dIzzn5HoR">
+<field name="VAR" id="ywiAh0^6V!ODSp-X3lez">StrafeY</field>
+<value name="VALUE">
+<block type="math_single" id=",;%Of56sOeXwCCDi;uwm">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="!Sym2`)k*x^WA??i@bk8">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="n)=kciya%%j){)lyiHfw">
+<value name="TEXT">
+<shadow type="text" id="hZ2kG?Fjv#]N(BW7HcwW">
+<field name="TEXT">A is pressed</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="/#Ra9Lu2y29L)3Bi7J.b">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="Cd|VZBxX5EXt0g}%8pG]">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">B</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="]b$D3AXQ-jmoj/SjyxsI">
+<field name="VAR" id="ywiAh0^6V!ODSp-X3lez">StrafeY</field>
+<value name="VALUE">
+<block type="variables_get" id=",RLq-G,JLwb`tQyv~MGw">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="6HUb;.9MW,A_k#By[F98">
+<value name="TEXT">
+<shadow type="text" id=".3@fxZ*oyspU!Mu-e*3K">
+<field name="TEXT">B is pressed</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="0@wR6d5X-j0;66F,VbYs">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="gnfZ`CE3siPsiep_}C$C">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">X</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="]m5j3+!.rm*:ToNL|X4B">
+<field name="VAR" id="qSiT%Jhp3;F2NkwTp+{k">StrafeX</field>
+<value name="VALUE">
+<block type="math_single" id="B`,(rBzO0;n+.5;ufjx%">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="cE.cs`#VZYrSI~rJib9w">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="#vKruukZ7]LSD!H}kr%l">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id=";r(LU{m.,u[-vx{)RbJn">
+<value name="TEXT">
+<shadow type="text" id="O)A[BApwUy.FwN(rA#Jj">
+<field name="TEXT">X is pressed</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="HgZ`10u]B4u/Ze_pLAHA">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="_uJT=w};oV}_vsq~Xm2a">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Y</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="PuiHzo?wNR-J=zZ!zb)6">
+<field name="VAR" id="qSiT%Jhp3;F2NkwTp+{k">StrafeX</field>
+<value name="VALUE">
+<block type="variables_get" id="_ULB^pr9t+9PYMl,.L]F">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="k-fb.d.9C*MOs$jBrqSi">
+<value name="TEXT">
+<shadow type="text" id="Csi/HRC90Q{Da|Z*RutI">
+<field name="TEXT">Y is pressed</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="7i~0Vw9{Qa68JQv]%8wi">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="11~Sqr*o|^Ga(;3JOvSX">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftBumper</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="BT8;wG9)U(^0j3E8(ixf">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="9-UhBAsF(E8_,ax_Aq=i">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number" id="1(TPyQ|r]l9,L0By+0?i">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="|GqC=zm;)-1BaI$:c%Mq">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="!$:0.A,h:_znZP*cZ03^">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="#WgC#*rIYlatTyuM9iK%">
+<value name="TEXT">
+<shadow type="text" id="|Mc}qki$c]+@m%8{CaYo">
+<field name="TEXT">LeftBump is pressed</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="*kf{*`1OT)x[v3gprhPx">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="pa)u),zL$R|/Qe+~m4X)">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightBumper</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="ftGK2CoRw@oHy}S6Oy|M">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</field>
+<value name="VALUE">
+<block type="math_single" id="AU7KVBxBCWP=yvryfh_L">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="I[ikNF~x6{OI]zj,$L{#">
+<field name="NUM">9</field>
+</shadow>
+<block type="math_arithmetic" id="X}$V$tW+Z;`?kwvnc0(?">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="3h^0r)`r$!eJWkoJhps%">
+<field name="VAR" id="uNK@C1W%BnFBsf{ISxcq">MaxSpeed</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="iW5N~pY3#`X?g$sgOD;W">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="]Q,dTk:uNlW|OIi}@d:t">
+<value name="TEXT">
+<shadow type="text" id="dO|r;nSOA|05+6]s{I.d">
+<field name="TEXT">RightBump is pressed</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="d-ltVmOsd_gKK]_G]hjr">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="0^Nxp;8X!GZ:Z;B9ZVqX">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Options</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="telemetry_addLine" id=",^fIMh5XedaH4sD*Fikp">
+<value name="TEXT">
+<shadow type="text" id="+-27vB1pMKMnPj=ozC@E">
+<field name="TEXT">Options is pressed</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="`.EIpNWeQ(O9|4S}!aEi">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="yBQU{ANvRe.:!jVrTG4M">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Share</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="telemetry_addLine" id="|RHdq?[D`9LUj4$WAxdI">
+<value name="TEXT">
+<shadow type="text" id="[iq-;o4}_5c~%#2iXx-M">
+<field name="TEXT">Share is pressed</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="Cz5o?^J*8u*za@;vj58]">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="|swo{V[}Fr#_)!!6n4y^">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Back</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="telemetry_addLine" id="l+(qgi6yZ-mM^c|6[(a6">
+<value name="TEXT">
+<shadow type="text" id="zX/`XFm)T?hhd7H)^0G9">
+<field name="TEXT">DPU is pressed</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="5^.]apSphYz[YV8o.u)P">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="icqZ|z.X(5Koi91z?DKN">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Cross</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="telemetry_addLine" id="M./,!@pA|x8Ea#n.0R]^">
+<value name="TEXT">
+<shadow type="text" id="k/UN.R!$J-X0|QecJQ)2">
+<field name="TEXT">DPL is pressed</field>
+</shadow>
+</value>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="procedures_callnoreturn" id="XrAJBgK(Gvxis:A]fy1H">
+<mutation name="SquareSwerve">
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="vd|*7vXbPT?^Gd,t{UDk">
+<field name="VAR" id="qSiT%Jhp3;F2NkwTp+{k">StrafeX</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="MyF[kLyarL;Ap#Ff`s|q">
+<field name="VAR" id="ywiAh0^6V!ODSp-X3lez">StrafeY</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="u9v7UoUABe$q;-jX+L6Y">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</field>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="c=+^4/A3KdZPAecnv0kq">
+<value name="KEY">
+<shadow type="text" id="ReC06iS0k$FTHXULX@G~">
+<field name="TEXT">Strafe</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="fLEn69K*gN!2~~(k4,.{">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber_withWidth" id="vhaUC;0x^]J?jjvVa6g.">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="$-IFx^iQU6Z[jG]^A1sn">
+<field name="VAR" id="qSiT%Jhp3;F2NkwTp+{k">StrafeX</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="l94]cx/Ym6)`rY3_mbLY">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="W*lBlX]-WQG*lt(d7TF9">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="ilb%k+v_KMcj@TBst+[q">
+<field name="TEXT">, </field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber_withWidth" id="N#JotgUpaPbL9q%21knR">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id=",;H/?MMAd.lwLecsG8yx">
+<field name="VAR" id="ywiAh0^6V!ODSp-X3lez">StrafeY</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="l|7EBEZmT%Z5XT|#c~94">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="eWQk%_[`drMFnYb{8s9A">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id=".bIQ-HYY)oe.Cx`2a2]%">
+<value name="KEY">
+<shadow type="text" id="Q^IEn}OxxwTqHZ2/0Rk|">
+<field name="TEXT">Turn</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="(yiF7b)yH@cO}i1~].Tz">
+<field name="TEXT">text</field>
+</shadow>
+<block type="misc_formatNumber_withWidth" id=",i,/v4*:*p6UQqs$S2eY">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="yH7GwfKae_^zF9$Gpl]8">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="-!u~q[tX75juPXz3qf|t">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="[aIT=*RO[XLmbaw]y#SX">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="S1XOvdY(DH*Du.!TQR)I">
+<value name="KEY">
+<shadow type="text" id="Xh%56X82%P=VAbVBVfyf">
+<field name="TEXT">Yaw</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="misc_formatNumber_withWidth" id="Jiuh:6*Wa;J@/jC?m-Sl">
+<value name="NUMBER">
+<shadow type="math_number" id="55JB`@|g4H([@R$VDWb}">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="yawPitchRollAngles_getPropertyWithAngleUnit_Number" id="a;49TcG9@_3b)lp,DLo(">
+<field name="PROP">Yaw</field>
+<value name="YAW_PITCH_ROLL_ANGLES">
+<block type="variables_get" id="z=q^@lB_xm=c4NM[nY4B">
+<field name="VAR" id="f[|z+8[jl=zf5wHqlXwF">Orientation</field>
+</block>
+</value>
+<value name="ANGLE_UNIT">
+<shadow type="navigation_typedEnum_angleUnit" id=".ik/Hc~+fKyiOzsO~%p_">
+<field name="ANGLE_UNIT">DEGREES</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="~LGzNYb[|$s8D!P.k?5+">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="oa*@bkRqx].dcX_`Wk+C">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_update" id="aX[SbT8Otnw52)GNh_.@"/>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defreturn" id="DH6Ax{C}Jr)avt#}20FN" x="1047" y="401">
+<mutation>
+<arg name="Old" varid="v=y^qf[w;ZCC_)a9YP/P"/>
+<arg name="New" varid="KPfC6}Y:]N83UjPTWP/)"/>
+<arg name="Offset" varid="[{kGX=;8}XW0@zNH);rb"/>
+</mutation>
+<field name="NAME">CalcNearestAngle</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="controls_if" id="v~j.^EaOw6Hs444dJ;bM">
+<mutation else="1"/>
+<value name="IF0">
+<block type="logic_compare" id="zK(1=}.mjknpjfyovh^$">
+<field name="OP">EQ</field>
+<value name="A">
+<block type="procedures_callreturn" id="Y@5.Xld/K~Doa+1_3VRn">
+<mutation name="UseAlt">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="VweSi}RDFkm?#QOPCLXL">
+<field name="VAR" id="v=y^qf[w;ZCC_)a9YP/P">Old</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="h`yMPz_|7tf:MbjYw=Z~">
+<field name="VAR" id="KPfC6}Y:]N83UjPTWP/)">New</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="O_)~v]H{u@;K(Yx4#%WT">
+<field name="VAR" id="[{kGX=;8}XW0@zNH);rb">Offset</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="]@%DZH;4OmloU{n,c6SR">
+<field name="NUM">1</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="CZjsv^,AP^b7GWBtto!s">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="procedures_callreturn" id="n6:SPr`dwe]DUVb)/En{">
+<mutation name="ConvertToServo">
+<arg name="Target"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="math_arithmetic" id="q%yc`O=,J)YHI+pJ$1w#">
+<field name="OP">ADD</field>
+<comment pinned="true" h="80" w="160">Rotate 180 Deg</comment>
+<data>{"commentPositionLeft":-40,"commentPositionTop":-105}</data>
+<value name="A">
+<shadow type="math_number" id="F.`LV}sg6^fO#_+_1j8{">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="skAHb=6O,TJxazVz1k$#">
+<field name="VAR" id="KPfC6}Y:]N83UjPTWP/)">New</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="oyyetzFCpG=sZsFf|T^%">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="$F1gf`6:lKpb6SZ[;G9`">
+<field name="VAR" id="[{kGX=;8}XW0@zNH);rb">Offset</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="variables_set" id="H@SmY?-gqzwk|frP:Tkq">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="procedures_callreturn" id="n*`e]yf?$GtI)^rc`p0s">
+<mutation name="ConvertToServo">
+<arg name="Target"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="Ecg#p/SN-_m9M)N[Oe+O">
+<field name="VAR" id="KPfC6}Y:]N83UjPTWP/)">New</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id=":?!koQet8{QF%0P6c#)4">
+<field name="VAR" id="[{kGX=;8}XW0@zNH);rb">Offset</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+</block>
+</statement>
+<value name="RETURN">
+<block type="variables_get" id="DhN{@+tZ7KPG-66)q.~g">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="c;|y}OiF@B^CWJj1Pk,z" x="1729" y="400">
+<mutation statements="false">
+<arg name="Target" varid="4de=]}y8P+zgTO][aDxm"/>
+<arg name="Offset" varid="[{kGX=;8}XW0@zNH);rb"/>
+</mutation>
+<field name="NAME">ConvertToServo</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<value name="RETURN">
+<block type="math_arithmetic" id="w2OP9@OB=odnwfZQIix4">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id=".9/l^b2t(:|lEH4w{w)G">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_modulo" id="Cfy7DOjHT(gIvbAg9w$+">
+<value name="DIVIDEND">
+<shadow type="math_number" id="8oSLe2E*dw-}C*[7OEBT">
+<field name="NUM">64</field>
+</shadow>
+<block type="math_arithmetic" id="O8%wjN8BORQXg,lq).al">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="YL@_.IcwQ/BmT0Xc6foZ">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="BI9dm4kObkhPvZE[ShUM">
+<field name="VAR" id="4de=]}y8P+zgTO][aDxm">Target</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="a4NHVKZCJ^+;f!.=i6DP">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="K%~-Nxko^(Dw}Bm/ZiP0">
+<field name="VAR" id="[{kGX=;8}XW0@zNH);rb">Offset</field>
+</block>
+</value>
+</block>
+</value>
+<value name="DIVISOR">
+<shadow type="math_number" id="9@_ofsX*s2j}TG}:1t!Q">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="Z^lcjv8mwE$ATD,nT,bC">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="_}S$xU,gR@KQq!MX|z}O">
+<field name="VAR" id="lH|2_p|ErqCgF/WoteM%">ServoGearRatio</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="}2-MB_g4Ij}1KH,$t2^/" x="1739" y="593">
+<mutation>
+<arg name="Old" varid="v=y^qf[w;ZCC_)a9YP/P"/>
+<arg name="New" varid="KPfC6}Y:]N83UjPTWP/)"/>
+<arg name="Offset" varid="[{kGX=;8}XW0@zNH);rb"/>
+</mutation>
+<field name="NAME">UseAlt</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="variables_set" id="L+|FlgfgR3d%[_ys!Hon">
+<field name="VAR" id="KZ/u$ZrkrTS_|{pl4B8#">Target_Servo</field>
+<value name="VALUE">
+<block type="procedures_callreturn" id="jj)dVwc*W_w;e*-1?{3j">
+<mutation name="ConvertToServo">
+<arg name="Target"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="K(U@Vl{x;=*2Dbo2|a(2">
+<field name="VAR" id="KPfC6}Y:]N83UjPTWP/)">New</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="G,92DyoO4@sn12_`G7)K">
+<field name="VAR" id="[{kGX=;8}XW0@zNH);rb">Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="S:|6y2_;Q?OCDX/Rwg@J">
+<field name="VAR" id="eB!~_}2Z:_Kp-9Zgv^/S">Alt_Target_Servo</field>
+<value name="VALUE">
+<block type="procedures_callreturn" id="B0%HV*;-*R_z~jHk~g?d">
+<mutation name="ConvertToServo">
+<arg name="Target"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="math_arithmetic" id="U^3Vnxy}UuPRU:2dIVS+">
+<field name="OP">ADD</field>
+<comment pinned="true" h="80" w="160">Rotate 180 Deg</comment>
+<data>{"commentPositionLeft":58,"commentPositionTop":-118}</data>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id=",|ddv~PFz9d0lBMmT:(1">
+<field name="VAR" id="KPfC6}Y:]N83UjPTWP/)">New</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="!%a[e?BK`[?Me_U@WWT;">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="Qep!qTCj*:;=sv#@r}nu">
+<field name="VAR" id="[{kGX=;8}XW0@zNH);rb">Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="controls_if" id="1ywm?s:1LYHxhpBCk#2Y">
+<mutation else="1"/>
+<value name="IF0">
+<block type="logic_operation" id="|CmsScI:sdY*%5c+/*L}">
+<field name="OP">OR</field>
+<value name="A">
+<block type="logic_compare" id="nau;McHcf~m.M,!]CJ%+">
+<field name="OP">GT</field>
+<value name="A">
+<block type="math_single" id="(VN.}AA^LTh%_JY98$zS">
+<field name="OP">ABS</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="math_arithmetic" id="i:HY.0-s#_Es6y[n:+w`">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="f7x;:)+(di`Gmbx!S5%Q">
+<field name="VAR" id="KZ/u$ZrkrTS_|{pl4B8#">Target_Servo</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="UM?~hk0=N[Ga|Av2Fs{+">
+<field name="VAR" id="v=y^qf[w;ZCC_)a9YP/P">Old</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<block type="math_single" id="4-e+;dRa_@Mo}o`(t;]m">
+<field name="OP">ABS</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="math_arithmetic" id="XZrg_LWl%Nmeb`xa{h_|">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="@;zaMtt6.@@}#Ree?[oV">
+<field name="VAR" id="eB!~_}2Z:_Kp-9Zgv^/S">Alt_Target_Servo</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="a4xDC:k0U8u)2ru|Sur+">
+<field name="VAR" id="v=y^qf[w;ZCC_)a9YP/P">Old</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<block type="logic_compare" id="q(g-R]PK[:!.jaj)Vmwm">
+<field name="OP">GT</field>
+<value name="A">
+<block type="variables_get" id="GTD/xw{-TJT`q$jz@J.]">
+<field name="VAR" id="KZ/u$ZrkrTS_|{pl4B8#">Target_Servo</field>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="H!R@`fn`Zc@zvwY@NDJ,">
+<field name="NUM">1</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="Ip,.?.arS/ar!3XP9g7~">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="math_number" id="E,cLI6Ed6u-r:a*5jE}!">
+<field name="NUM">1</field>
+</block>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="variables_set" id="s,%#s^;eqZ!Q;^eMXG4b">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="math_number" id="wf,Ww^dKn|ENvu?gDAeW">
+<field name="NUM">0</field>
+</block>
+</value>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<value name="RETURN">
+<block type="variables_get" id="A:$jNbN67G#UW}S|Yk@)">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+</block>
+</value>
+</block>
+<block type="procedures_defreturn" id="GK)pNP-=J%qEp*sigh6{" x="1047" y="819">
+<mutation>
+<arg name="Old" varid="v=y^qf[w;ZCC_)a9YP/P"/>
+<arg name="New" varid="KPfC6}Y:]N83UjPTWP/)"/>
+<arg name="Offset" varid="[{kGX=;8}XW0@zNH);rb"/>
+<arg name="Speed" varid="jSROJc*XZk0_}_5#QbNS"/>
+</mutation>
+<field name="NAME">CalcMotorSpeed</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="controls_if" id="|k|#HN_@=[rP4:qi`K_p">
+<mutation else="1"/>
+<value name="IF0">
+<block type="logic_compare" id="uC@)@qlCq-(70VH;y@O]">
+<field name="OP">EQ</field>
+<value name="A">
+<block type="procedures_callreturn" id="4_N2MB8-MHGs%f[#GJl#">
+<mutation name="UseAlt">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="#U}BP8`1~lwg%M~e*}ta">
+<field name="VAR" id="v=y^qf[w;ZCC_)a9YP/P">Old</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="7jFKW=kv{+PfF,UZV`e5">
+<field name="VAR" id="KPfC6}Y:]N83UjPTWP/)">New</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="5AfWUu!b?Q4uZ%3Ehf,E">
+<field name="VAR" id="[{kGX=;8}XW0@zNH);rb">Offset</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="R9c]s*=cq?fv#0iM.Evp">
+<field name="NUM">1</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="bDU+srkhPuSq5@UoU8P)">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="math_single" id="^N(Umv5g{/hAKO?WkPLM">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="81gLbi7WSaIU)TOls7_I">
+<field name="NUM">9</field>
+</shadow>
+<block type="variables_get" id="^x=)d!75~3K!M`Kv?A/}">
+<field name="VAR" id="jSROJc*XZk0_}_5#QbNS">Speed</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="variables_set" id="h;ymBJD4sa0vg~f@ecgP">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+<value name="VALUE">
+<block type="variables_get" id="69wlH/j66@^=XGxvopcj">
+<field name="VAR" id="jSROJc*XZk0_}_5#QbNS">Speed</field>
+</block>
+</value>
+</block>
+</statement>
+</block>
+</statement>
+<value name="RETURN">
+<block type="variables_get" id="yE9:aw`h/7BCFvhWVxsr">
+<field name="VAR" id="BEfj?Fv1b#bJX`o=K#i4">RetVal</field>
+</block>
+</value>
+</block>
+<block type="procedures_defnoreturn" id="]b;$F`mn:R*Dq-tkWJ)g" x="1731" y="1026">
+<mutation>
+<arg name="X_Strafe" varid="0#l/z+S}xclnw3~=3S{q"/>
+<arg name="Y_Strafe" varid="6Ktg!.e{S0vhc=a`)w)N"/>
+<arg name="Omega" varid="X111^QIjtK6B.B(A$tSX"/>
+</mutation>
+<field name="NAME">SquareSwerve</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="dcMotor_setDualProperty" id="eM93E*QSm)WOW0qH_Sp^">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">Swerve0AsDcMotor</field>
+<field name="IDENTIFIER2">Swerve1AsDcMotor</field>
+<data>{"IDENTIFIER1":"Swerve0","IDENTIFIER2":"Swerve1"}</data>
+<value name="VALUE1">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="shPJ$*Y1pmakRz[.oQS+">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="*Zxi7)*@]o/b[KM_2nw^">
+<field name="IDENTIFIER">SSwerve0AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve0"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id="o}Bo,P@w:5t*qQc:;(W[">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="uE+|40OU|.FGA}uJ_Nkp">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="F8+p{oxUsH@p5Y`ydRA/">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="4x?iV-WpDY9F89`x-VpZ">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="]0]`ZedXw_WjP=;yUhwx">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="t6/UsTcU}aa7k+9QI.Gd">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="-g1o,!~Yq;zp~zsrGrN5">
+<field name="VAR" id="HV[N_ALp.l`exjAVD9{[">SSwerve0_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="procedures_callreturn" id="}])!,Q_6N5X|47T.G}t{">
+<mutation name="CalcSpeed">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="Roo)!$E;*.XmsLZ8k`*7">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="yx`*ERCgN%^;?I4@JKk6">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="*czZA/]@.svCHWhFLFf]">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="Z7#;YZ0DJv]bgr$Mw@j1">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="#_yN)4AS.(%f,gUvkyQ.">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number" id="4e!cWK)~k|weepk9Vo7z">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="C7txeY:7-Aesm*?-LRDq">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="aFI*$D,)fiq(YqK%6UG|">
+<field name="IDENTIFIER">SSwerve1AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve1"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id="E.NML%E.g85KZi`cJ6Gc">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id=",4d;E%*TlyrJlWU+E,4%">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="EDA7+%]6^VFW2]gzNhtD">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="JG=uDp(}vS=@}_h7qh)l">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="TMI0}/kn_W!Wd?yd4y7d">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="EvDA_I;$c~E9a$i*`4cF">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="6MF+3-oifM$-[g|#n2EC">
+<field name="VAR" id="Z7|T%}.3UUnf:}oP/r%8">SSwerve1_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="procedures_callreturn" id="~t=QG41p$$=;`,2bZ}$}">
+<mutation name="CalcSpeed">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="*h^CZTMl}@zlO!;4apFf">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="s~7$Viw%jlFjzTH!^!80">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="c}Ac.(2=vT8#u3yY%@={">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="B2KbVB3Dz/wKCL$!u|Q4">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="_!]L]j9[DS}@meL*8*wo">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setDualProperty" id="ei??|SW-+nrI:0KvfyEI">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">Swerve2AsDcMotor</field>
+<field name="IDENTIFIER2">Swerve3AsDcMotor</field>
+<data>{"IDENTIFIER1":"Swerve2","IDENTIFIER2":"Swerve3"}</data>
+<value name="VALUE1">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="9smZ%dg`bnAp(ZS;yM.)">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="bk#Cm=qS]l-G%BxTh%(v">
+<field name="IDENTIFIER">SSwerve2AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve2"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id="OQ^sXf1vr=,^#hN339L(">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="kD9L$e0Y2_^gxRl$bfYf">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="~T-Vvh@i,v@uGmK_52I#">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="h3HD,7E53:s-no77N0q[">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="my~qd.0N6Ip1oe$UOQ#|">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="Oc(`q]kJ4V?b#h4(53On">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="=ijH[x=*SSu,`$s9t7,q">
+<field name="VAR" id="{o.7HCZ3rSlF[pj1.u,S">SSwerve2_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="procedures_callreturn" id="Ps39CxpAo|L1b**2JmJN">
+<mutation name="CalcSpeed">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="PGqN~3^U*$;^)8s^*:e=">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id=")U.(Sf1sv,+,6bmk{~Xj">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="1e!-4O?8E82#%u4Zyf|(">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="+t8WX3.u-=6H5P3-DW/o">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="*vQm%%Sj~{q__Xe,|owu">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="M^4;`|Qtlh94Ruxn|.p^">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="RPxIr!FmP_l(D=Of1GC6">
+<field name="IDENTIFIER">SSwerve3AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve3"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id="H_Cy@%dwb^F[,s-yZzH5">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="_^nRI^uY5aNxNvIJVp6J">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="HKq},Vp36e{j9zuE9UT,">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="2j0%^S[8;4hX+_ZD2sZi">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="!zw3Z.icLV=Wh1Z2_z^v">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="=qfF*F?HiWKZ/r]%de+M">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="3|s=R:x)RxKk]vWM=Z|V">
+<field name="VAR" id="(B^OBx;pH2msNS0ZODhD">SSwerve3_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="procedures_callreturn" id=";kwh#)`}O529_lS1OK9U">
+<mutation name="CalcSpeed">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="Z.F5W.IrVhP].x7~2#|g">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="l%Zq8^z9DVZQo$FJNNx8">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="RsWu2v;#~n:d6|w]pPV7">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="#^FL@e(lol*oU`_;ZH7;">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="HdqDK_*kZ7+1p;RZp3C5">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="tGwlq{NM36-Xk!BcW:~T">
+<field name="IDENTIFIER">SSwerve0AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve0"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id="$a`_MSsx?HIy1q;T(%dH">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="BNVx!h^sA%^}*ZxWQil2">
+<field name="IDENTIFIER">SSwerve0AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve0"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id="(1|q338?d^qX)13LnSf+">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="`PYQs5qdcHqzvkN37SPh">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="wEZzkg87~S@l*KN3%pLa">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="JyA}izcqpE9@99ahBfHQ">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="WRYlQvI%SKRT3j?(F)1x">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="-R2(o~2AYQH_DA|hnREJ">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="(9cq/9x.8o8aO863E-MA">
+<field name="VAR" id="HV[N_ALp.l`exjAVD9{[">SSwerve0_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="4={!nf9cT/?RzP/cWg%$">
+<field name="IDENTIFIER">SSwerve1AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve1"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id="jfxUDo@2W?J=?f%4HAs+">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="c)l8qX[?krml=n9Mj1~Y">
+<field name="IDENTIFIER">SSwerve1AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve1"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id="l_9x(#,8+$X$V6fjf:-t">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="s3BI$tu(wRfE3k:jxW.Z">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="TH@E:*oU+K*z9;o^s]/P">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="UR(tD-o8Cc:`aTi^pel{">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="l0,.X+~Ml_-mvRF9zrz;">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="s,GJ)S-U|?!IFfZ0N327">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="5^kE,I~gC~XgApHv?jFL">
+<field name="VAR" id="Z7|T%}.3UUnf:}oP/r%8">SSwerve1_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="=I:wDx3^gz$4e5Kz_.M@">
+<field name="IDENTIFIER">SSwerve2AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve2"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id="IFFDR=bTkEK]aL4]qZAC">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="vc;E%6*?0s8yopCQ}+e4">
+<field name="IDENTIFIER">SSwerve2AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve2"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id=")}2#K^b8$Rr5G`yqb:3~">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="i[;+_dsMlRdQhPtU7*IK">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="$*RgJd*r_v;|Xl6/L^S,">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="%5v:Pq7!EHkMfK!6QcTD">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="Tn/rUGj6$T1Gq[Ndv/lX">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="Mcp$)-2|Zp2zZ{[3L4nz">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="O_5%qc-=9vN/-}huVWVk">
+<field name="VAR" id="{o.7HCZ3rSlF[pj1.u,S">SSwerve2_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="E~?D[~tJHzex/SpH+x!5">
+<field name="IDENTIFIER">SSwerve3AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve3"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id="9~?#PqH%V.r`W^;}~~V$">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="P:bXXW16/OFEV6c6H,mW">
+<field name="IDENTIFIER">SSwerve3AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve3"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="procedures_callreturn" id=":I$V?8w(dm0XTPd^DZ-b">
+<mutation name="CalcAngle">
+<arg name="X_Dim"/>
+<arg name="Y_Dim"/>
+<arg name="X_Strafe"/>
+<arg name="Y_Strafe"/>
+<arg name="Omega"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="xr1AeyMDS*,`?.:|F#~3">
+<field name="NUM">-1</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="v@,;.-;GSoJt7Y#!pbNc">
+<field name="NUM">1</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="z1.zE]kmZcX*Ew:4TU9L">
+<field name="VAR" id="0#l/z+S}xclnw3~=3S{q">X_Strafe</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id=")gv~$snz07vD-u?_;J.n">
+<field name="VAR" id="6Ktg!.e{S0vhc=a`)w)N">Y_Strafe</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="B4U/:2xILGu,[30vl9EC">
+<field name="VAR" id="X111^QIjtK6B.B(A$tSX">Omega</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="VKpwuIE;.lbMLB.7u!@A">
+<field name="VAR" id="(B^OBx;pH2msNS0ZODhD">SSwerve3_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="(%7jNoQ_cj_g*.x1mzRW">
+<field name="COMMENT">Show the elapsed game time and wheel power.</field>
+<next>
+<block type="telemetry_addTextData_All" id="Tg=Ytj_D//Vw$^{ToSr[">
+<value name="KEY">
+<shadow type="text" id="b%F@uM_X$.!/4n1+@tI5">
+<field name="TEXT">Status</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="wm?s=.|:nZt:9s(l4L2x">
+<mutation items="2"/>
+<value name="ADD0">
+<block type="text" id="N{Jpfq182VoscswAM^FJ">
+<field name="TEXT">Driving Run Time: </field>
+</block>
+</value>
+<value name="ADD1">
+<block type="elapsedTime2_toText" id="4W.;`hk#xlivCn0pN%nK">
+<value name="ELAPSED_TIME">
+<block type="variables_get" id="!~|*krdN,M}a~Y`//?WZ">
+<field name="VAR" id="[.pAw0rC;@QmWxE_o*05">runtime</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="Qkjx37e_IAnKh#8:r*pE">
+<value name="KEY">
+<shadow type="text" id="znk;-N#C}z[0sn[V8+U-">
+<field name="TEXT">Front left/Right</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="#Z)H5OL%x.zrLy:#p2Z`">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber_withWidth" id=".#tC7@OjnvPGmc0@Wtrx">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="8*L=e0+%!yW)LF9*g}4N">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="jaT;5^Ct`=Q8$f)JdC{J">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="g@IR1[X2}zqMU%G_YPqG">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="ejrpq.F,ZfeZK0x?S.nI">
+<field name="TEXT">, </field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber_withWidth" id="hQ~~p$elpI8_z`/M_ml,">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="x`Fg?wa^}8ml=R:_x6`]">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="+Zw2G#R+8u5R2BD83O40">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="Ybc$F|taPFVfsur#/;J8">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="Xjynt]reHiPINh-0#hl.">
+<value name="KEY">
+<shadow type="text" id="Hzs!Js`*2s;JH@X{8f;E">
+<field name="TEXT">Back  left/Right</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="26l7Px*@Vgc1[a;phgHn">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber_withWidth" id="L`Akev)f.k/a:,f$wb:w">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="NMim:o(V^/{2jtO)XQdq">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="GHvfP*_{~BUjVffd.U)Q">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="XfIjL/%gz9]K2|!.h^7k">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="(-F*7Hp)aP_]8{,yo?0U">
+<field name="TEXT">, </field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber_withWidth" id="c6v[yO8S*M{*E~;ajW*y">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="mv*Y3P8}@:OQ6])JL^ns">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="^iy}(b`w4=:/H#I[y6q@">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="Y)/-!%7[i6ynXFWTN-y#">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="jud15Ubcx)XfgzD}8sg+" x="3132" y="1197">
+<mutation>
+<arg name="SSwerve0_Yaw" varid="BBTJ[Kl5Aw;`!PREgjnG"/>
+<arg name="SSwerve1_Yaw" varid="13x;RrRx(Kay|o?3^#2$"/>
+<arg name="SSwerve2_Yaw" varid="%TFgm.b3@Obq%QMRkFI6"/>
+<arg name="SSwerve3_Yaw" varid="Sida0aXz/,0APO(=!X95"/>
+<arg name="Speed" varid="jSROJc*XZk0_}_5#QbNS"/>
+</mutation>
+<field name="NAME">SwerveDrive</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="dcMotor_setDualProperty" id="?fu!mk[evxtjh1mAGC7J">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">Swerve0AsDcMotor</field>
+<field name="IDENTIFIER2">Swerve1AsDcMotor</field>
+<data>{"IDENTIFIER1":"Swerve0","IDENTIFIER2":"Swerve1"}</data>
+<value name="VALUE1">
+<shadow type="math_number" id="xm^!xz;E%A,_X6P[I?kY">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="SiWeW^ctx1pJ@34YrO2B">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="Qu)Rz}^~wx;4ao1X.IN=">
+<field name="IDENTIFIER">SSwerve0AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve0"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="c7wXl5^EzX!v6?$8P3mO">
+<field name="VAR" id="BBTJ[Kl5Aw;`!PREgjnG">SSwerve0_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="a1$FjMC8CEL)-V[89m.M">
+<field name="VAR" id="HV[N_ALp.l`exjAVD9{[">SSwerve0_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="EmwnUCyxV2Y/3^zqRDMT">
+<field name="VAR" id="jSROJc*XZk0_}_5#QbNS">Speed</field>
+</block>
+</value>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number" id="uY}|nHkeXKe^U}8i.{%1">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="4^lj8l9%v:1~WI~;MGq,">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="AiN`i3yw+wD[Scv?368@">
+<field name="IDENTIFIER">SSwerve1AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve1"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="9im32gk-B/fU^2B[QuEU">
+<field name="VAR" id="13x;RrRx(Kay|o?3^#2$">SSwerve1_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="?I(Hc9)GdCCMyo09H-X5">
+<field name="VAR" id="Z7|T%}.3UUnf:}oP/r%8">SSwerve1_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="5m3LPMw=,KuhLYqdWJ8Y">
+<field name="VAR" id="jSROJc*XZk0_}_5#QbNS">Speed</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setDualProperty" id="LD`9.|KA`bUzLTq%g5#p">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">Swerve2AsDcMotor</field>
+<field name="IDENTIFIER2">Swerve3AsDcMotor</field>
+<data>{"IDENTIFIER1":"Swerve2","IDENTIFIER2":"Swerve3"}</data>
+<value name="VALUE1">
+<shadow type="math_number" id="+B+#_0~NQnygOP~N+e/6">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id="WtYI/INPN4V0(Lpbn{5h">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="lc1.V,rOZ79r.4%O@R~;">
+<field name="IDENTIFIER">SSwerve2AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve2"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="Rao_suU6Nt%zS!=VKnD`">
+<field name="VAR" id="%TFgm.b3@Obq%QMRkFI6">SSwerve2_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="WBC|~g*A.$e9CKPbX%0`">
+<field name="VAR" id="{o.7HCZ3rSlF[pj1.u,S">SSwerve2_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="JW{SNZs`*N!OU?cZII3A">
+<field name="VAR" id="jSROJc*XZk0_}_5#QbNS">Speed</field>
+</block>
+</value>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number" id="Rjtl*F/Gyn*VkI!TQBLI">
+<field name="NUM">1</field>
+</shadow>
+<block type="procedures_callreturn" id=",{qz@-bA-)Q6Vt_;mwQP">
+<mutation name="CalcMotorSpeed">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="|^UR0BLSNS-c6UPC)J^T">
+<field name="IDENTIFIER">SSwerve3AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve3"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="oHx^Z^4v=4)7D`(hQp~$">
+<field name="VAR" id="Sida0aXz/,0APO(=!X95">SSwerve3_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="B1.}T1]SE+.nq9Nl.{0@">
+<field name="VAR" id="(B^OBx;pH2msNS0ZODhD">SSwerve3_Offset</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="oj=C311yxBotNtRu(J)P">
+<field name="VAR" id="jSROJc*XZk0_}_5#QbNS">Speed</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="!D:.LsD8YN.vYPjKixb-">
+<field name="IDENTIFIER">SSwerve0AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve0"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="#^aRGu,}}8hyq0.6C4-B">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id="cEAbdb%_cj^B#;]U)uVS">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="K{9eC5{@+lbF9](fH%rc">
+<field name="IDENTIFIER">SSwerve0AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve0"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="8]S;!Ci)bI*fo`+(*PaO">
+<field name="VAR" id="BBTJ[Kl5Aw;`!PREgjnG">SSwerve0_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="24H89]V{0Oc?nuR%OgI:">
+<field name="VAR" id="HV[N_ALp.l`exjAVD9{[">SSwerve0_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="1Gw8i=_rv++I:+y1_AvN">
+<field name="IDENTIFIER">SSwerve1AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve1"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id="+P~*EJmLqAU_byb[obcO">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="x3lMp58R5q2m=/x;jNl%">
+<field name="IDENTIFIER">SSwerve1AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve1"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="XULWI3@`p=q!s.76h0uZ">
+<field name="VAR" id="13x;RrRx(Kay|o?3^#2$">SSwerve1_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="bu8G-(?WEzgf0dOW,Do:">
+<field name="VAR" id="Z7|T%}.3UUnf:}oP/r%8">SSwerve1_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="B*~{MZ$8Y*vCdu+73y`H">
+<field name="IDENTIFIER">SSwerve2AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve2"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id=";q0Z)TpS{=%;AY+94(Bm">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="qY*$#GpR3]C%*vi*,L{R">
+<field name="IDENTIFIER">SSwerve2AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve2"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="{9tL)}FX#/W|C980+a;j">
+<field name="VAR" id="%TFgm.b3@Obq%QMRkFI6">SSwerve2_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="y+lSW3-`oThWFd_m_X,@">
+<field name="VAR" id="{o.7HCZ3rSlF[pj1.u,S">SSwerve2_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="servo_setProperty_Number" id="t}Q#VzR+0O((A%E~jh{y">
+<field name="IDENTIFIER">SSwerve3AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve3"}</data>
+<value name="VALUE">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="procedures_callreturn" id="a|bz}6R+%~S%_+?t@i(D">
+<mutation name="CalcNearestAngle">
+<arg name="Old"/>
+<arg name="New"/>
+<arg name="Offset"/>
+</mutation>
+<value name="ARG0">
+<block type="servo_getProperty_Number" id="=etSxbsCwFX5qPIVf;d|">
+<field name="IDENTIFIER">SSwerve3AsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"SSwerve3"}</data>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="}=gyRD;Y-xRzVL%/^JMD">
+<field name="VAR" id="Sida0aXz/,0APO(=!X95">SSwerve3_Yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="+J*$ewYYn,FR[he_{p;N">
+<field name="VAR" id="(B^OBx;pH2msNS0ZODhD">SSwerve3_Offset</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="comment" id="6yX+w@y2!irAxD7~YnFK">
+<field name="COMMENT">Show the elapsed game time and wheel power.</field>
+<next>
+<block type="telemetry_addTextData_All" id="eg4HGb/N(C3yB(T)R:yK">
+<value name="KEY">
+<shadow type="text" id="IMA__.nK8mu^Yb|epi-v">
+<field name="TEXT">Status</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="OWYhEsjJqk%JQ{kOs;6*">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="})TH[xhz@3I@c1f(83ax">
+<mutation items="2"/>
+<value name="ADD0">
+<block type="text" id="wE!UYoCJf;uu(8khUXpy">
+<field name="TEXT">Driving Run Time: </field>
+</block>
+</value>
+<value name="ADD1">
+<block type="elapsedTime2_toText" id=".x/``Hm1vrhFVx@Z%5_m">
+<value name="ELAPSED_TIME">
+<block type="variables_get" id="K^fE7^rYC#SKH}^:[u1*">
+<field name="VAR" id="[.pAw0rC;@QmWxE_o*05">runtime</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="BV3q/Zx?Hf7_aK,EGk3;">
+<value name="KEY">
+<shadow type="text" id="X1Ibb}#A44Tzo}5T7/:u">
+<field name="TEXT">Front left/Right</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="1k^!GWl|kvfDMc)M_ejx">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="REY)gu*!oB{z,Cf-z[(#">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber_withWidth" id="sN/ld(XV-4(4#BP8a[Q,">
+<value name="NUMBER">
+<shadow type="math_number" id="W^/yI|LkykG3z#92QmAl">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="X5za(Sz)JAeD$;QKZ(=w">
+<field name="VAR" id="+CP[0*{1J`c;3HTvP%W{">leftFrontPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="L0=9o6G14.]aM_$CD6W8">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="2)9~z+C}|=svVi,lLs|-">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="Djf_I.;EC=gxvZUQN7k!">
+<field name="TEXT">, </field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber_withWidth" id="4k{sOFgN9!jOIci^Mvg]">
+<value name="NUMBER">
+<shadow type="math_number" id="VIt@{xFJlGPwoc`Z!=sA">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="sWNK8QH|6:Q6BGkhdSs;">
+<field name="VAR" id="P:XwW3E6}H_!OjE.l{6x">rightFrontPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="M9(eL7psdL^KC~sy~$Xo">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="S^Mw:pfz$=g~s}Q1o}sZ">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="/G$3mnw[5a2Hs!_:/A0|">
+<value name="KEY">
+<shadow type="text" id="Kp;|q@mS,W^ZE([r0ulL">
+<field name="TEXT">Back  left/Right</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="5gMGR{Jb=V#JD(`4V7zt">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="b$=pOHC.-Y#|K-L}^*FH">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber_withWidth" id="()YBfHgdmKL8T)cYBtwv">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="Y+[,S?P@}aD3e;!E%BWm">
+<field name="VAR" id="%=G;ExcF`IeP)U5Tqt$A">leftBackPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="tkC@e-=7sPbqb[?|a!`T">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="0%Q_J`YPk6HfKI^;-G3z">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="P`6mli,ryz$,YyYYLO`s">
+<field name="TEXT">, </field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber_withWidth" id="pB.p!jOaOt-)uP/8a*sq">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="variables_get" id="EGEy}Jnfz~e^|kz0t3]H">
+<field name="VAR" id="]a=q2O(hYa7{h#/A$!IC">rightBackPower</field>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="7+gVTBMpFZ!}:ji7#MB,">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="W5]+e7sJB3D+!_;{-dpp">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="[Ccp)wJ%@)~)I].K6B6*" x="1044" y="1365">
+<field name="NAME">SwerveTurnInPlace</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="procedures_callnoreturn" id="NW@)Vh=q[9IN,Xne_/XS">
+<mutation name="SwerveDrive">
+<arg name="SSwerve0_Yaw"/>
+<arg name="SSwerve1_Yaw"/>
+<arg name="SSwerve2_Yaw"/>
+<arg name="SSwerve3_Yaw"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="math_number" id="MId$*z|8TN/|2kVa`(%/">
+<field name="NUM">0.875</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="math_number" id="OkunG!a@f7P+kNVTbUKX">
+<field name="NUM">0.125</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="math_number" id=".i#5N2rWb2Ha-dc35g1h">
+<field name="NUM">0.375</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="math_number" id="hzt%25(KAu,(JVyr^;bq">
+<field name="NUM">0.625</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="+*gi1z=Ntz@93DjY[B|x">
+<field name="VAR" id="bbz%Ci44gd/O)rKAh7BE">TurnSpeed</field>
+</block>
+</value>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="jNZwJ)NX]w$CGA-+Ru(x" x="1043" y="1626">
+<field name="NAME">SwerveDriveStraight</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="procedures_callnoreturn" id="FT6mZA?{oQ8u%qDV28-O">
+<mutation name="SwerveDrive">
+<arg name="SSwerve0_Yaw"/>
+<arg name="SSwerve1_Yaw"/>
+<arg name="SSwerve2_Yaw"/>
+<arg name="SSwerve3_Yaw"/>
+<arg name="Speed"/>
+</mutation>
+<value name="ARG0">
+<block type="variables_get" id="av1vnz[Y7he9ZQ;B=q+#">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+<value name="ARG1">
+<block type="variables_get" id="0L*868{b{NI]w{KW|[W^">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+<value name="ARG2">
+<block type="variables_get" id="gpL4x*4gQbxA:d9lUGxv">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+<value name="ARG3">
+<block type="variables_get" id="^Q*=+LjlVrcd@9M.Nz6U">
+<field name="VAR" id="k?zh^k_Orxi[sNPs.)Vz">yaw</field>
+</block>
+</value>
+<value name="ARG4">
+<block type="variables_get" id="lgf?RWw1pnUq7Yk^^VBc">
+<field name="VAR" id="+2Qv8oDa_v90|LL;eD!k">DriveSpeed</field>
+</block>
+</value>
+</block>
+</statement>
+</block>
+</xml>
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Extra>
+<OpModeMeta flavor="TELEOP" group="" autoTransition="" />
+<Enabled value="true" />
+</Extra>
