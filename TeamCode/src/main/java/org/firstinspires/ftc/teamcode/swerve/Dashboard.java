@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.stream.CameraStreamSource;
 
 /**
  * Everything our OpModes send to FTC Dashboard goes through here, so one
@@ -45,5 +46,21 @@ public final class Dashboard {
             return telemetry;
         }
         return new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+    }
+
+    /** Shows a camera (for example a VisionPortal) in the Dashboard's camera view. */
+    public static void streamCamera(CameraStreamSource camera) {
+        streamCamera(camera, 0);
+    }
+
+    /**
+     * The same, sending at most {@code maxFps} pictures a second (0 for as
+     * many as there are). Does nothing when ENABLED is false.
+     */
+    public static void streamCamera(CameraStreamSource camera, double maxFps) {
+        if (!ENABLED) {
+            return;
+        }
+        FtcDashboard.getInstance().startCameraStream(camera, maxFps);
     }
 }

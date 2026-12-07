@@ -42,6 +42,7 @@ replay, and more) run on a laptop, no robot needed:
 | Record Auto | TeleOp | Drive an autonomous and save it to a slot. |
 | Replay Auto | Autonomous | Plays a recorded slot back, correcting toward the recorded path. |
 | Swerve Self Test | Autonomous | Runs through every move with no gamepad, then returns to its start. |
+| Tower Hunter | TeleOp | Outreach game: finds block towers with a webcam and knocks them down. |
 
 ## Layout
 
@@ -49,6 +50,8 @@ replay, and more) run on a laptop, no robot needed:
 TeamCode/src/main/java/org/firstinspires/ftc/teamcode/swerve/
   FullSwerveTeleOp.java       the TeleOp
   DanceSwerveTeleOp.java      outreach TeleOp: a dance mat drives, a gamepad overrides
+  TowerHunter.java            outreach game: find block towers with the webcam, knock them down
+  TowerFinder.java            tells standing towers from scattered blocks in colour blobs
   TeleOpDriver.java           gamepad -> drive command (shared by TeleOp and Record Auto)
   CalibrateSwerve.java        step-by-step steering calibration, saved on the hub
   SwerveCalibration.java      loads and saves the calibration file
@@ -144,6 +147,68 @@ A team member on gamepad 2:
 Which buttons the top corners are is a guess (the triggers) until tried with
 the mat; telemetry lists every gamepad 1 button held, and `topLeftCorner()` /
 `topRightCorner()` in the OpMode are the two lines to change.
+
+## Tower Hunter
+
+An outreach game: kids build towers from Into The Deep samples (red, blue and
+yellow blocks) and Swervo hunts them down. It needs a USB webcam (a Logitech
+C920 works) named `Webcam 1` in the robot configuration, mounted low at the
+front and tilted slightly down.
+
+The SDK's colour blob detector finds red, blue and yellow blobs (green is
+there too, off by default). Each sample in a tower is its own blob, and a
+sample lying flat is over twice as wide as tall, so `TowerFinder` joins blobs
+that touch into groups, remembering their member blobs. A tower is a group at
+least as tall as it is wide (scattered samples make wide, flat groups) with at
+least three colour bands going up (`MIN_BANDS`), like red-blue-red. Touching
+blocks of one colour merge into one blob, so bands are also the blocks the
+camera can be sure of; and a red shirt over blue jeans is only two bands. So
+the rule for kids is "build a stripy tower": at least three blocks, with
+neighbouring blocks in different colours. It goes for the tower lowest in the
+image, which is the closest.
+
+The hunt:
+
+1. **Patrol**: crab-walk slowly across the pen while the googly eyes sweep
+   left and right (driving one way while looking another, which only swerve
+   can do). Odometry keeps it within `PEN_RADIUS_IN` of where the hunt
+   started, turning back toward the middle at a random angle, so start it in
+   the middle of the pen.
+2. **Lock on**: stop and turn until the tower is dead ahead.
+3. **Prime**: a short pause while the wheels swing to point forward.
+4. **Charge**: high speed (`CHARGE_SPEED`) at the tower, still steering at
+   it while it's in view, and carrying on `FOLLOW_THROUGH_IN` past where it
+   dropped out of view. Limits on distance, time and distance from the middle
+   stop a charge that misses.
+5. **Back up**, and patrol again in a new direction.
+
+After `GIVE_UP_SECONDS` of patrolling without spotting a tower, it wiggles its
+wheels in victory. A counter keeps score of towers smashed (and missed).
+
+Gamepad 2: A starts hunting (with the robot in the middle of the pen), B stops
+(the dance mat drives until then), hold the right trigger to take over, X
+resets the counter, Y resets the heading.
+
+The Dashboard's camera view shows what the robot decided, drawn by
+`TowerVision`: every blob outlined in its colour, groups that aren't towers in
+grey with the reason ("2 bands", "too flat", "too short"), towers in green with
+their band count, and the target in magenta with its bearing and a line from
+the robot's aim, plus the hunt status along the top. Handy for explaining to
+kids why their tower does or doesn't count. Here's a mock-up (a made-up scene
+on the left; the right uses the real TowerFinder's decisions and the same
+drawing as the robot):
+
+![Mock-up of the labelled camera view](doc/images/tower-hunter-camera-mock.png)
+
+The camera picture is a continuous video stream, which competition rules
+don't allow (see the FTC Dashboard section above): `Dashboard.ENABLED = false`
+turns it off, and Tower Hunter still finds and hunts towers without it.
+
+Every setting is in the "Swerve Tower Hunter" group: which colours to hunt, the
+band, size and shape thresholds, how much of the top of the image to ignore
+(`ROI_TOP`, so people beyond the walls don't count; applied at init), and the
+speeds. Tilting the camera down so the pen floor fills the view still helps,
+for example against a kid in a striped top.
 
 ## Calibrating the steering
 
