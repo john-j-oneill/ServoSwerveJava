@@ -156,13 +156,27 @@ the rule for kids is "build a stripy tower": at least three blocks, with
 neighbouring blocks in different colours. It goes for the tower lowest in the
 image, which is the closest.
 
-The hunt: spin until a tower is in view, turn to face it and drive up, charge
-for a second to knock it over, back up, look for the next one, and wiggle the
-wheels in victory after a full turn with nothing left standing. A "towers
-smashed" counter keeps score.
+The hunt:
 
-Gamepad 2: A starts hunting, B stops (the dance mat drives until then), hold
-the right trigger to take over, X resets the counter, Y resets the heading.
+1. **Patrol**: crab-walk slowly across the pen while the googly eyes sweep
+   left and right (driving one way while looking another, which only swerve
+   can do). Odometry keeps it within `PEN_RADIUS_IN` of where the hunt
+   started, turning back toward the middle at a random angle, so start it in
+   the middle of the pen.
+2. **Lock on**: stop and turn until the tower is dead ahead.
+3. **Prime**: a short pause while the wheels swing to point forward.
+4. **Charge**: high speed (`CHARGE_SPEED`) at the tower, still steering at
+   it while it's in view, and carrying on `FOLLOW_THROUGH_IN` past where it
+   dropped out of view. Limits on distance, time and distance from the middle
+   stop a charge that misses.
+5. **Back up**, and patrol again in a new direction.
+
+After `GIVE_UP_SECONDS` of patrolling without spotting a tower, it wiggles its
+wheels in victory. A counter keeps score of towers smashed (and missed).
+
+Gamepad 2: A starts hunting (with the robot in the middle of the pen), B stops
+(the dance mat drives until then), hold the right trigger to take over, X
+resets the counter, Y resets the heading.
 
 The Dashboard shows the camera view with the detected blobs outlined. Every
 setting is in the "Swerve Tower Hunter" group: which colours to hunt, the

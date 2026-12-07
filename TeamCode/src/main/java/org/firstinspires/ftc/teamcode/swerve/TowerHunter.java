@@ -19,6 +19,7 @@ import org.opencv.core.Rect;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 /**
  * Outreach game: kids build towers from Into The Deep samples (red, blue
@@ -32,18 +33,24 @@ import java.util.Locale;
  *
  * <p>Team member (gamepad 2):
  * <ul>
- *   <li>A: start hunting. B: stop (back to dance mat driving)</li>
+ *   <li>A: start hunting, with the robot in the middle of the pen. B: stop
+ *       (back to dance mat driving)</li>
  *   <li>Hold right trigger: take over with the sticks, in any mode</li>
  *   <li>X: reset the "towers smashed" counter. Y: reset the heading</li>
  * </ul>
  * While not hunting, the dance mat on gamepad 1 drives, as in Dance Swerve.
  *
- * <p>How it hunts: spin on the spot until a tower is in view, turn to face
- * it and drive up to it, charge blind for a moment to knock it over, back
- * up, and look for the next one. After a full turn with nothing in sight,
- * it celebrates. Which colours count, and every speed and threshold, can be
- * changed live from FTC Dashboard's "Swerve Tower Hunter" group, and the
- * Dashboard shows the camera with what it's detecting.
+ * <p>How it hunts: it patrols slowly, crab-walking across the pen while its
+ * googly eyes sweep left and right (swerve can drive one way while looking
+ * another). Odometry keeps it inside the pen, so start it in the middle.
+ * When it spots a tower it stops, turns until the tower is dead ahead,
+ * pauses while the wheels swing forward, then charges at high speed, still
+ * steering at the tower while it can see it. It carries on a few inches
+ * past where the tower dropped out of view, backs up, and patrols again.
+ * After a while with nothing in sight, it celebrates. Which colours count,
+ * and every speed and threshold, can be changed live from FTC Dashboard's
+ * "Swerve Tower Hunter" group, and the Dashboard shows the camera with what
+ * it's detecting.
  */
 @Config("Swerve Tower Hunter")
 @TeleOp(name = "Tower Hunter", group = "Swerve")
@@ -84,36 +91,67 @@ public class TowerHunter extends LinearOpMode {
      */
     public static int MIN_BANDS = 3;
 
-    // ---- Behaviour -----------------------------------------------------------
-    public static double SEARCH_TURN = 0.12;
-    /** Seen for this long before chasing it, so a flicker doesn't count. */
+    // ---- Patrol --------------------------------------------------------------
+    public static double PATROL_SPEED = 0.12;
+    /** While patrolling, look this far either side of the direction of travel. */
+    public static double SWEEP_DEG = 35;
+    public static double SWEEP_PERIOD_SECONDS = 3;
+    /**
+     * How hard it turns to keep looking where it's going. Too low and, after
+     * turning back at the edge of the pen, it crab-walks a long way looking
+     * backward; too high and the patrol looks twitchy.
+     */
+    public static double LOOK_KP = 0.015;
+    public static double LOOK_TURN_LIMIT = 0.25;
+    /**
+     * Stay within this distance of where the hunt started (the middle of the
+     * pen): farther out, it heads back in at a random angle.
+     */
+    public static double PEN_RADIUS_IN = 24;
+    /** How widely the new direction varies when it turns back in. */
+    public static double BOUNCE_SPREAD_DEG = 60;
+    /** Seen for this long before locking on, so a flicker doesn't count. */
     public static double CONFIRM_SECONDS = 0.15;
-    /** Turned this far without seeing a tower: they're all down. */
-    public static double GIVE_UP_DEG = 400;
-    public static double APPROACH_SPEED = 0.2;
-    public static double AIM_KP = 0.01;
-    public static double AIM_TURN_LIMIT = 0.15;
-    /** Only drive toward the tower when it's within this many degrees of straight ahead. */
-    public static double AIM_TOLERANCE_DEG = 8;
-    /** Charge once the tower's base is this far down the image (1 = bottom edge). */
-    public static double CLOSE_BOTTOM_FRACTION = 0.9;
-    /** Lost sight of it after getting this close: it's just below the camera, so charge anyway. */
-    public static double LOST_BUT_CLOSE_FRACTION = 0.7;
+    /** Patrolled this long without spotting a tower: they're all down. */
+    public static double GIVE_UP_SECONDS = 30;
+
+    // ---- Lock on ---------------------------------------------------------------
+    public static double ALIGN_KP = 0.012;
+    public static double ALIGN_TURN_LIMIT = 0.25;
+    /** Dead ahead means within this many degrees... */
+    public static double ALIGN_TOLERANCE_DEG = 3;
+    /** ...for this long. */
+    public static double ALIGN_HOLD_SECONDS = 0.15;
+    /** Lost sight of the tower for this long while locking on: back to patrolling. */
     public static double LOST_SECONDS = 0.6;
-    public static double CHARGE_SPEED = 0.35;
-    public static double CHARGE_SECONDS = 1.0;
+    /** The dramatic pause while the wheels swing to point forward. */
+    public static double PRIME_SECONDS = 0.35;
+
+    // ---- Charge ----------------------------------------------------------------
+    public static double CHARGE_SPEED = 0.6;
+    /** Keeps steering at the tower during the charge while it can see it. */
+    public static double CHARGE_TRACK_KP = 0.01;
+    /** The tower counts as reached once its base is this far down the image (1 = bottom edge). */
+    public static double CLOSE_BOTTOM_FRACTION = 0.9;
+    /** Keep going this far after reaching the tower (or losing sight of it below the camera). */
+    public static double FOLLOW_THROUGH_IN = 8;
+    /** Safety limits on a charge: distance, time, and how far past the pen radius it may go. */
+    public static double CHARGE_MAX_IN = 60;
+    public static double CHARGE_MAX_SECONDS = 2.5;
+    public static double WALL_MARGIN_IN = 6;
     public static double BACKUP_SPEED = 0.25;
     public static double BACKUP_SECONDS = 0.8;
     public static double CELEBRATE_SECONDS = 3;
     /** Speed for the dance mat while not hunting. */
     public static double MAT_SPEED = 0.15;
 
-    private enum State { WAITING, SEARCH, APPROACH, CHARGE, BACKUP, CELEBRATE }
+    private enum State { WAITING, PATROL, LOCK_ON, PRIME, CHARGE, BACKUP, CELEBRATE }
 
     private SwerveDrive swerve;
     private State state = State.WAITING;
     private final ElapsedTime stateClock = new ElapsedTime();
     private int smashed = 0;
+    private int missed = 0;
 
     @Override
     public void runOpMode() {
@@ -121,6 +159,7 @@ public class TowerHunter extends LinearOpMode {
         swerve = new SwerveDrive(hardwareMap);
         DashboardMap map = new DashboardMap(swerve);
         IMU imu = SwerveDrive.initImu(hardwareMap);
+        Random random = new Random();
 
         ColorRange[] colours = {ColorRange.RED, ColorRange.BLUE, ColorRange.YELLOW, ColorRange.GREEN};
         String[] colourNames = {"red", "blue", "yellow", "green"};
@@ -150,8 +189,8 @@ public class TowerHunter extends LinearOpMode {
         telemetry.addLine("TOWER HUNTER");
         telemetry.addLine();
         telemetry.addLine("Build some stripy towers (at least 3 blocks, neighbours in different "
-                + "colours), press START, then A on gamepad 2 to hunt. "
-                + "The dance mat drives until then.");
+                + "colours), press START, put Swervo in the middle of the pen and press A on "
+                + "gamepad 2 to hunt. The dance mat drives until then.");
         telemetry.addLine();
         telemetry.addLine("The camera view is on FTC Dashboard.");
         telemetry.update();
@@ -159,30 +198,41 @@ public class TowerHunter extends LinearOpMode {
         imu.resetYaw();
         swerve.resetOdometry(0);
 
-        double lastHeading = 0;
-        double turnedDeg = 0;
+        double travelDeg = 90;
         double seenSince = -1;
         double lastSeen = -1;
-        TowerFinder.Box lastTarget = null;
+        double alignedSince = -1;
         double chargeHeading = 0;
+        double chargeStartX = 0;
+        double chargeStartY = 0;
+        double chargeStartTime = 0;
+        double reachedAt = -1;
         ElapsedTime clock = new ElapsedTime();
 
         while (opModeIsActive()) {
             double now = clock.seconds();
             double headingDeg = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
             swerve.updateOdometry(headingDeg);
+            double x = swerve.getX();
+            double y = swerve.getY();
 
             // Team member's buttons.
             if (gamepad2.aWasPressed()) {
-                enter(State.SEARCH);
-                turnedDeg = 0;
+                // Here is the middle of the pen; set off the way the eyes face.
+                swerve.resetOdometry(headingDeg);
+                map.clearTrail();
+                x = 0;
+                y = 0;
+                travelDeg = headingDeg + 90;
                 seenSince = -1;
+                enter(State.PATROL);
             }
             if (gamepad2.bWasPressed()) {
                 enter(State.WAITING);
             }
             if (gamepad2.xWasPressed()) {
                 smashed = 0;
+                missed = 0;
             }
             if (gamepad2.y) {
                 imu.resetYaw();
@@ -216,7 +266,6 @@ public class TowerHunter extends LinearOpMode {
             if (target != null) {
                 if (seenSince < 0) seenSince = now;
                 lastSeen = now;
-                lastTarget = target;
             } else {
                 seenSince = -1;
             }
@@ -229,58 +278,90 @@ public class TowerHunter extends LinearOpMode {
                         -gamepad2.left_stick_y * 0.3, -gamepad2.right_stick_x * 0.15);
             } else {
                 switch (state) {
-                    case SEARCH:
-                        turnedDeg += Math.abs(HeadingController.wrapDegrees(headingDeg - lastHeading));
-                        command = new DriveCommand(0, 0, SEARCH_TURN);
+                    case PATROL: {
+                        double spread = (random.nextDouble() - 0.5) * BOUNCE_SPREAD_DEG;
+                        travelDeg = bounce(x, y, travelDeg, PEN_RADIUS_IN, spread);
+                        command = patrolCommand(travelDeg, stateClock.seconds(), headingDeg, PATROL_SPEED);
                         if (target != null && now - seenSince >= CONFIRM_SECONDS) {
-                            enter(State.APPROACH);
-                        } else if (turnedDeg >= GIVE_UP_DEG) {
+                            alignedSince = -1;
+                            enter(State.LOCK_ON);
+                        } else if (stateClock.seconds() >= GIVE_UP_SECONDS) {
                             enter(State.CELEBRATE);
                         }
                         break;
+                    }
 
-                    case APPROACH:
+                    case LOCK_ON:
                         if (target == null) {
                             command = DriveCommand.STOP;
-                            if (lastSeen < 0 || now - lastSeen > LOST_SECONDS) {
-                                if (lastTarget != null
-                                        && lastTarget.bottom() >= LOST_BUT_CLOSE_FRACTION * IMAGE_HEIGHT) {
-                                    chargeHeading = headingDeg;
-                                    enter(State.CHARGE);
-                                } else {
-                                    turnedDeg = 0;
-                                    enter(State.SEARCH);
-                                }
+                            alignedSince = -1;
+                            if (now - lastSeen > LOST_SECONDS) {
+                                enter(State.PATROL);
                             }
                         } else {
-                            double omega = HeadingController.turnSpeed(headingDeg + bearing, headingDeg,
-                                    AIM_KP, AIM_TURN_LIMIT);
-                            boolean aimed = Math.abs(bearing) <= AIM_TOLERANCE_DEG;
-                            command = new DriveCommand(0, aimed ? APPROACH_SPEED : 0, omega);
-                            if (aimed && target.bottom() >= CLOSE_BOTTOM_FRACTION * IMAGE_HEIGHT) {
-                                chargeHeading = headingDeg + bearing;
-                                enter(State.CHARGE);
+                            command = new DriveCommand(0, 0, HeadingController.turnSpeed(
+                                    headingDeg + bearing, headingDeg, ALIGN_KP, ALIGN_TURN_LIMIT));
+                            if (Math.abs(bearing) <= ALIGN_TOLERANCE_DEG) {
+                                if (alignedSince < 0) alignedSince = now;
+                                if (now - alignedSince >= ALIGN_HOLD_SECONDS) {
+                                    chargeHeading = headingDeg + bearing;
+                                    enter(State.PRIME);
+                                }
+                            } else {
+                                alignedSince = -1;
                             }
                         }
                         break;
 
-                    case CHARGE:
-                        command = new DriveCommand(0, CHARGE_SPEED,
-                                HeadingController.turnSpeed(chargeHeading, headingDeg, AIM_KP, AIM_TURN_LIMIT));
-                        if (stateClock.seconds() >= CHARGE_SECONDS) {
-                            smashed++;
+                    case PRIME:
+                        // Googly eyes on the target; swing the wheels forward, ready.
+                        command = null;
+                        for (int i = 0; i < swerve.moduleCount(); i++) {
+                            swerve.module(i).steer(Math.PI / 2);
+                            swerve.module(i).setRawPower(0);
+                        }
+                        if (stateClock.seconds() >= PRIME_SECONDS) {
+                            chargeStartX = x;
+                            chargeStartY = y;
+                            chargeStartTime = now;
+                            reachedAt = -1;
+                            enter(State.CHARGE);
+                        }
+                        break;
+
+                    case CHARGE: {
+                        double travelled = Math.hypot(x - chargeStartX, y - chargeStartY);
+                        if (target != null) {
+                            chargeHeading = headingDeg + bearing;
+                            if (reachedAt < 0 && target.bottom() >= CLOSE_BOTTOM_FRACTION * IMAGE_HEIGHT) {
+                                reachedAt = travelled;
+                            }
+                        } else if (reachedAt < 0 && lastSeen > chargeStartTime) {
+                            // It was in view during the charge and has dropped below the camera.
+                            reachedAt = travelled;
+                        }
+                        command = new DriveCommand(0, CHARGE_SPEED, HeadingController.turnSpeed(
+                                chargeHeading, headingDeg, CHARGE_TRACK_KP, ALIGN_TURN_LIMIT));
+                        boolean followedThrough = reachedAt >= 0 && travelled >= reachedAt + FOLLOW_THROUGH_IN;
+                        boolean limit = travelled >= CHARGE_MAX_IN
+                                || stateClock.seconds() >= CHARGE_MAX_SECONDS
+                                || Math.hypot(x, y) >= PEN_RADIUS_IN + WALL_MARGIN_IN;
+                        if (followedThrough || limit) {
+                            if (reachedAt >= 0) smashed++; else missed++;
                             enter(State.BACKUP);
                         }
                         break;
+                    }
 
                     case BACKUP:
-                        command = new DriveCommand(0, -BACKUP_SPEED,
-                                HeadingController.turnSpeed(chargeHeading, headingDeg, AIM_KP, AIM_TURN_LIMIT));
+                        command = new DriveCommand(0, -BACKUP_SPEED, HeadingController.turnSpeed(
+                                chargeHeading, headingDeg, ALIGN_KP, ALIGN_TURN_LIMIT));
                         if (stateClock.seconds() >= BACKUP_SECONDS) {
-                            turnedDeg = 0;
+                            // Head off somewhere new, back toward the middle.
+                            travelDeg = Math.toDegrees(Math.atan2(-y, -x))
+                                    + (random.nextDouble() - 0.5) * BOUNCE_SPREAD_DEG;
                             seenSince = -1;
-                            lastTarget = null;
-                            enter(State.SEARCH);
+                            enter(State.PATROL);
                         }
                         break;
 
@@ -300,16 +381,17 @@ public class TowerHunter extends LinearOpMode {
             if (command != null) {
                 swerve.drive(command);
             }
-            lastHeading = headingDeg;
 
             telemetry.addLine(headline());
-            telemetry.addLine(String.format(Locale.US, "TOWERS SMASHED: %d", smashed));
+            telemetry.addLine(String.format(Locale.US, "TOWERS SMASHED: %d   (missed %d)", smashed, missed));
             telemetry.addLine();
             telemetry.addData("Towers in view", towers.size());
             if (target != null) {
                 telemetry.addData("Target", "%s, %.0f deg %s", target,
                         Math.abs(bearing), bearing >= 0 ? "left" : "right");
             }
+            telemetry.addData("Position", "x %.0f, y %.0f in from the middle (radius %.0f)",
+                    x, y, PEN_RADIUS_IN);
             StringBuilder on = new StringBuilder();
             for (int i = 0; i < colourNames.length; i++) {
                 if (detectorOn[i]) on.append(on.length() > 0 ? ", " : "").append(colourNames[i]);
@@ -317,11 +399,45 @@ public class TowerHunter extends LinearOpMode {
             telemetry.addData("Looking for", on.length() > 0 ? on.toString() : "(nothing)");
             telemetry.addData("Camera", "%.0f fps", portal.getFps());
             telemetry.addLine();
-            telemetry.addLine("Gamepad 2: A hunt, B stop, hold RT to drive, X reset count");
+            telemetry.addLine("Gamepad 2: A hunt (from the middle), B stop, hold RT to drive, X reset count");
             telemetry.update();
             map.update(headingDeg);
         }
         portal.close();
+    }
+
+    /**
+     * Patrolling: drive slowly in the direction {@code travelDeg} (degrees on
+     * the field: 90 is the way the robot faced at the start) while the robot
+     * turns its camera to look along that direction, sweeping left and right.
+     */
+    static DriveCommand patrolCommand(double travelDeg, double t, double headingDeg, double speed) {
+        double travel = Math.toRadians(travelDeg);
+        double[] robot = DriveCommand.rotate(speed * Math.cos(travel), speed * Math.sin(travel),
+                -Math.toRadians(headingDeg));
+        // The robot's front points at heading + 90, so to look along the
+        // direction of travel its heading is travelDeg - 90.
+        double lookDeg = travelDeg - 90
+                + SWEEP_DEG * Math.sin(2 * Math.PI * t / SWEEP_PERIOD_SECONDS);
+        double omega = HeadingController.turnSpeed(lookDeg, headingDeg, LOOK_KP, LOOK_TURN_LIMIT);
+        return new DriveCommand(robot[0], robot[1], omega);
+    }
+
+    /**
+     * Keeps the patrol inside the pen: once the robot is farther than
+     * {@code radius} from the middle and still heading outward, turn back
+     * toward the middle, {@code spreadDeg} off to one side.
+     */
+    static double bounce(double x, double y, double travelDeg, double radius, double spreadDeg) {
+        if (Math.hypot(x, y) <= radius) {
+            return travelDeg;
+        }
+        double travel = Math.toRadians(travelDeg);
+        boolean outward = Math.cos(travel) * x + Math.sin(travel) * y > 0;
+        if (!outward) {
+            return travelDeg;
+        }
+        return Math.toDegrees(Math.atan2(-y, -x)) + spreadDeg;
     }
 
     private void enter(State next) {
@@ -334,8 +450,9 @@ public class TowerHunter extends LinearOpMode {
 
     private String headline() {
         switch (state) {
-            case SEARCH: return "SEARCHING...";
-            case APPROACH: return "TARGET SPOTTED!";
+            case PATROL: return "PATROLLING...";
+            case LOCK_ON: return "TARGET SPOTTED! LOCKING ON...";
+            case PRIME: return "TARGET LOCKED";
             case CHARGE: return "CHARGE!!!";
             case BACKUP: return "Backing up";
             case CELEBRATE: return "ALL TOWERS DOWN! VICTORY!";
