@@ -42,6 +42,7 @@ replay, and more) run on a laptop, no robot needed:
 | Record Auto | TeleOp | Drive an autonomous and save it to a slot. |
 | Replay Auto | Autonomous | Plays a recorded slot back, correcting toward the recorded path. |
 | Swerve Self Test | Autonomous | Runs through every move with no gamepad, then returns to its start. |
+| Tower Hunter | TeleOp | Outreach game: finds block towers with a webcam and knocks them down. |
 
 ## Layout
 
@@ -49,6 +50,8 @@ replay, and more) run on a laptop, no robot needed:
 TeamCode/src/main/java/org/firstinspires/ftc/teamcode/swerve/
   FullSwerveTeleOp.java       the TeleOp
   DanceSwerveTeleOp.java      outreach TeleOp: a dance mat drives, a gamepad overrides
+  TowerHunter.java            outreach game: find block towers with the webcam, knock them down
+  TowerFinder.java            tells standing towers from scattered blocks in colour blobs
   TeleOpDriver.java           gamepad -> drive command (shared by TeleOp and Record Auto)
   CalibrateSwerve.java        step-by-step steering calibration, saved on the hub
   SwerveCalibration.java      loads and saves the calibration file
@@ -133,6 +136,34 @@ A team member on gamepad 2:
 Which buttons the top corners are is a guess (the triggers) until tried with
 the mat; telemetry lists every gamepad 1 button held, and `topLeftCorner()` /
 `topRightCorner()` in the OpMode are the two lines to change.
+
+## Tower Hunter
+
+An outreach game: kids build towers from coloured blocks (Duplo and the like)
+and Swervo hunts them down. It needs a USB webcam (a Logitech C920 works)
+named `Webcam 1` in the robot configuration, mounted low at the front and
+tilted slightly down.
+
+The SDK's colour blob detector finds red, blue, yellow and green blobs. Each
+brick of a mixed-colour tower is its own blob, usually wider than tall, so
+`TowerFinder` joins blobs that touch into groups: a tower is a group taller
+than it is wide, while scattered bricks make wide, flat groups. It goes for
+the tower lowest in the image, which is the closest.
+
+The hunt: spin until a tower is in view, turn to face it and drive up, charge
+for a second to knock it over, back up, look for the next one, and wiggle the
+wheels in victory after a full turn with nothing left standing. A "towers
+smashed" counter keeps score.
+
+Gamepad 2: A starts hunting, B stops (the dance mat drives until then), hold
+the right trigger to take over, X resets the counter, Y resets the heading.
+
+The Dashboard shows the camera view with the detected blobs outlined. Every
+setting is in the "Swerve Tower Hunter" group: which colours to hunt, how
+much of the top of the image to ignore (`ROI_TOP`, so people beyond the walls
+don't count; applied at init), the size and shape thresholds, and the speeds.
+Kids in brightly coloured clothes standing inside the camera's view will look
+like towers, so tilt the camera down.
 
 ## Calibrating the steering
 

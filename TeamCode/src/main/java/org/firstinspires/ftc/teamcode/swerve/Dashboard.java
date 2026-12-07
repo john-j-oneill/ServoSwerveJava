@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.stream.CameraStreamSource;
 
 /**
  * Sends telemetry to FTC Dashboard as well as the Driver Station. Each
@@ -20,5 +21,10 @@ public final class Dashboard {
 
     public static Telemetry wrap(Telemetry telemetry) {
         return new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+    }
+
+    /** Shows a camera (for example a VisionPortal) in the Dashboard's camera view. */
+    public static void streamCamera(CameraStreamSource camera) {
+        FtcDashboard.getInstance().startCameraStream(camera, 0);
     }
 }
