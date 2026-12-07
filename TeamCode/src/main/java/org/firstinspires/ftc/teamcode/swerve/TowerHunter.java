@@ -21,8 +21,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Outreach game: kids build towers from coloured blocks, and Swervo finds
- * them with its webcam and knocks them down.
+ * Outreach game: kids build towers from Into The Deep samples (red, blue
+ * and yellow blocks), and Swervo finds them with its webcam and knocks them
+ * down. A tower has to mix at least two colours to count (MIN_COLOURS):
+ * "build a rainbow tower and Swervo will come for it".
  *
  * <p>Needs a USB webcam named {@code Webcam 1} in the robot configuration,
  * mounted low at the front of the robot, tilted slightly down.
@@ -60,14 +62,21 @@ public class TowerHunter extends LinearOpMode {
     public static boolean HUNT_RED = true;
     public static boolean HUNT_BLUE = true;
     public static boolean HUNT_YELLOW = true;
-    public static boolean HUNT_GREEN = true;
+    /** Off by default: Into The Deep samples come in red, blue and yellow only. */
+    public static boolean HUNT_GREEN = false;
     /** Blobs smaller than this (pixels) are ignored as noise. */
     public static double MIN_BLOB_AREA = 60;
     /** Blobs closer than this (pixels) count as touching, so join one group. */
     public static double GROUP_GAP_PX = 6;
-    /** A tower must be at least this tall (pixels) and this many times taller than wide. */
+    /**
+     * A tower must be at least this tall (pixels) and this many times taller
+     * than wide. A sample lying flat is over twice as wide as tall, so three
+     * flat samples stacked are only about 1.3 times taller than wide.
+     */
     public static double MIN_TOWER_HEIGHT_PX = 25;
-    public static double MIN_TALLNESS = 1.3;
+    public static double MIN_TALLNESS = 1.0;
+    /** A tower must mix at least this many colours. 1 accepts any tall group. */
+    public static int MIN_COLOURS = 2;
 
     // ---- Behaviour -----------------------------------------------------------
     public static double SEARCH_TURN = 0.12;
@@ -125,12 +134,17 @@ public class TowerHunter extends LinearOpMode {
                 .addProcessors(detectors)
                 .build();
         Dashboard.streamCamera(portal);
-        boolean[] detectorOn = {true, true, true, true};
+        // Switch off the colours turned off in the settings (green by default)
+        // straight away; the loop below keeps following the settings.
+        boolean[] detectorOn = {HUNT_RED, HUNT_BLUE, HUNT_YELLOW, HUNT_GREEN};
+        for (int i = 0; i < detectors.length; i++) {
+            portal.setProcessorEnabled(detectors[i], detectorOn[i]);
+        }
 
         telemetry.addLine("TOWER HUNTER");
         telemetry.addLine();
-        telemetry.addLine("Build some towers, press START, then A on gamepad 2 to hunt. "
-                + "The dance mat drives until then.");
+        telemetry.addLine("Build some towers (at least two colours each), press START, then "
+                + "A on gamepad 2 to hunt. The dance mat drives until then.");
         telemetry.addLine();
         telemetry.addLine("The camera view is on FTC Dashboard.");
         telemetry.update();
@@ -185,11 +199,12 @@ public class TowerHunter extends LinearOpMode {
                 for (ColorBlobLocatorProcessor.Blob blob : detectors[i].getBlobs()) {
                     if (blob.getContourArea() < MIN_BLOB_AREA) continue;
                     Rect r = blob.getBoxFit().boundingRect();
-                    blobs.add(new TowerFinder.Box(r.x, r.y, r.width, r.height));
+                    blobs.add(TowerFinder.Box.ofColour(r.x, r.y, r.width, r.height, i));
                 }
             }
             List<TowerFinder.Box> towers = TowerFinder.towers(
-                    TowerFinder.group(blobs, GROUP_GAP_PX), MIN_TOWER_HEIGHT_PX, MIN_TALLNESS);
+                    TowerFinder.group(blobs, GROUP_GAP_PX), MIN_TOWER_HEIGHT_PX, MIN_TALLNESS,
+                    MIN_COLOURS);
             TowerFinder.Box target = TowerFinder.closest(towers);
             if (target != null) {
                 if (seenSince < 0) seenSince = now;

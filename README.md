@@ -139,16 +139,20 @@ the mat; telemetry lists every gamepad 1 button held, and `topLeftCorner()` /
 
 ## Tower Hunter
 
-An outreach game: kids build towers from coloured blocks (Duplo and the like)
-and Swervo hunts them down. It needs a USB webcam (a Logitech C920 works)
-named `Webcam 1` in the robot configuration, mounted low at the front and
-tilted slightly down.
+An outreach game: kids build towers from Into The Deep samples (red, blue and
+yellow blocks) and Swervo hunts them down. It needs a USB webcam (a Logitech
+C920 works) named `Webcam 1` in the robot configuration, mounted low at the
+front and tilted slightly down.
 
-The SDK's colour blob detector finds red, blue, yellow and green blobs. Each
-brick of a mixed-colour tower is its own blob, usually wider than tall, so
-`TowerFinder` joins blobs that touch into groups: a tower is a group taller
-than it is wide, while scattered bricks make wide, flat groups. It goes for
-the tower lowest in the image, which is the closest.
+The SDK's colour blob detector finds red, blue and yellow blobs (green is
+there too, off by default). Each sample in a tower is its own blob, and a
+sample lying flat is over twice as wide as tall, so `TowerFinder` joins blobs
+that touch into groups, remembering their colours. A tower is a group at least
+as tall as it is wide (scattered samples make wide, flat groups) that mixes at
+least two colours (`MIN_COLOURS`), since clothes and the pen walls are mostly
+one colour per region. So the rule for kids is "build a rainbow tower": three
+flat samples, or two stood on end. It goes for the tower lowest in the image,
+which is the closest.
 
 The hunt: spin until a tower is in view, turn to face it and drive up, charge
 for a second to knock it over, back up, look for the next one, and wiggle the
@@ -159,11 +163,11 @@ Gamepad 2: A starts hunting, B stops (the dance mat drives until then), hold
 the right trigger to take over, X resets the counter, Y resets the heading.
 
 The Dashboard shows the camera view with the detected blobs outlined. Every
-setting is in the "Swerve Tower Hunter" group: which colours to hunt, how
-much of the top of the image to ignore (`ROI_TOP`, so people beyond the walls
-don't count; applied at init), the size and shape thresholds, and the speeds.
-Kids in brightly coloured clothes standing inside the camera's view will look
-like towers, so tilt the camera down.
+setting is in the "Swerve Tower Hunter" group: which colours to hunt, the
+colour, size and shape thresholds, how much of the top of the image to ignore
+(`ROI_TOP`, so people beyond the walls don't count; applied at init), and the
+speeds. A kid in a red shirt and blue jeans standing inside the camera's view
+can still look like a tower, so tilt the camera down.
 
 ## Calibrating the steering
 
