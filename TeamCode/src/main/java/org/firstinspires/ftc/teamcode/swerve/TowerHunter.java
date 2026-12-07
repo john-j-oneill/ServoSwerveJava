@@ -23,8 +23,9 @@ import java.util.Locale;
 /**
  * Outreach game: kids build towers from Into The Deep samples (red, blue
  * and yellow blocks), and Swervo finds them with its webcam and knocks them
- * down. A tower has to mix at least two colours to count (MIN_COLOURS):
- * "build a rainbow tower and Swervo will come for it".
+ * down. A tower needs at least three blocks with neighbours in different
+ * colours, like red-blue-red (MIN_BANDS): "build a stripy tower and Swervo
+ * will come for it".
  *
  * <p>Needs a USB webcam named {@code Webcam 1} in the robot configuration,
  * mounted low at the front of the robot, tilted slightly down.
@@ -75,8 +76,13 @@ public class TowerHunter extends LinearOpMode {
      */
     public static double MIN_TOWER_HEIGHT_PX = 25;
     public static double MIN_TALLNESS = 1.0;
-    /** A tower must mix at least this many colours. 1 accepts any tall group. */
-    public static int MIN_COLOURS = 2;
+    /**
+     * A tower must have at least this many colour bands going up (red-blue-red
+     * is 3). Touching blocks of one colour merge into one band, so this is
+     * also the number of blocks the camera can be sure of. A red shirt over
+     * blue jeans is 2. 1 accepts any tall group.
+     */
+    public static int MIN_BANDS = 3;
 
     // ---- Behaviour -----------------------------------------------------------
     public static double SEARCH_TURN = 0.12;
@@ -143,8 +149,9 @@ public class TowerHunter extends LinearOpMode {
 
         telemetry.addLine("TOWER HUNTER");
         telemetry.addLine();
-        telemetry.addLine("Build some towers (at least two colours each), press START, then "
-                + "A on gamepad 2 to hunt. The dance mat drives until then.");
+        telemetry.addLine("Build some stripy towers (at least 3 blocks, neighbours in different "
+                + "colours), press START, then A on gamepad 2 to hunt. "
+                + "The dance mat drives until then.");
         telemetry.addLine();
         telemetry.addLine("The camera view is on FTC Dashboard.");
         telemetry.update();
@@ -204,7 +211,7 @@ public class TowerHunter extends LinearOpMode {
             }
             List<TowerFinder.Box> towers = TowerFinder.towers(
                     TowerFinder.group(blobs, GROUP_GAP_PX), MIN_TOWER_HEIGHT_PX, MIN_TALLNESS,
-                    MIN_COLOURS);
+                    MIN_BANDS);
             TowerFinder.Box target = TowerFinder.closest(towers);
             if (target != null) {
                 if (seenSince < 0) seenSince = now;

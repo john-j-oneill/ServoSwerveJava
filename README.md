@@ -147,12 +147,14 @@ front and tilted slightly down.
 The SDK's colour blob detector finds red, blue and yellow blobs (green is
 there too, off by default). Each sample in a tower is its own blob, and a
 sample lying flat is over twice as wide as tall, so `TowerFinder` joins blobs
-that touch into groups, remembering their colours. A tower is a group at least
-as tall as it is wide (scattered samples make wide, flat groups) that mixes at
-least two colours (`MIN_COLOURS`), since clothes and the pen walls are mostly
-one colour per region. So the rule for kids is "build a rainbow tower": three
-flat samples, or two stood on end. It goes for the tower lowest in the image,
-which is the closest.
+that touch into groups, remembering their member blobs. A tower is a group at
+least as tall as it is wide (scattered samples make wide, flat groups) with at
+least three colour bands going up (`MIN_BANDS`), like red-blue-red. Touching
+blocks of one colour merge into one blob, so bands are also the blocks the
+camera can be sure of; and a red shirt over blue jeans is only two bands. So
+the rule for kids is "build a stripy tower": at least three blocks, with
+neighbouring blocks in different colours. It goes for the tower lowest in the
+image, which is the closest.
 
 The hunt: spin until a tower is in view, turn to face it and drive up, charge
 for a second to knock it over, back up, look for the next one, and wiggle the
@@ -164,10 +166,10 @@ the right trigger to take over, X resets the counter, Y resets the heading.
 
 The Dashboard shows the camera view with the detected blobs outlined. Every
 setting is in the "Swerve Tower Hunter" group: which colours to hunt, the
-colour, size and shape thresholds, how much of the top of the image to ignore
+band, size and shape thresholds, how much of the top of the image to ignore
 (`ROI_TOP`, so people beyond the walls don't count; applied at init), and the
-speeds. A kid in a red shirt and blue jeans standing inside the camera's view
-can still look like a tower, so tilt the camera down.
+speeds. Tilting the camera down so the pen floor fills the view still helps,
+for example against a kid in a striped top.
 
 ## Calibrating the steering
 

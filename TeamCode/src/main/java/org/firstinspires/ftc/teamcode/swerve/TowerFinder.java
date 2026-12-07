@@ -1,19 +1,25 @@
 package org.firstinspires.ftc.teamcode.swerve;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
  * Picks out standing block towers from coloured blobs in a camera image.
  *
  * <p>Built for Into The Deep samples (red, blue and yellow, about 3.5 x 1.5 x
- * 1.5 inches). Each block of a mixed-colour tower shows up as its own blob,
- * often wider than it is tall, so a single blob says little. Instead, blobs
- * that touch or overlap are merged into groups, remembering which colours
- * each group contains. A tower is a group that's tall enough, at least as
- * tall as wide (scattered blocks make wide, flat groups), and made of at
- * least two colours (people's clothes and the pen walls are mostly one
- * colour per region).
+ * 1.5 inches). Blocks of one colour that touch merge into a single blob, so
+ * the camera can't count them; but every change of colour going up a stack
+ * is visible. So blobs that touch are merged into groups, each remembering
+ * its member blobs, and a tower is a group that is:
+ * <ul>
+ *   <li>tall enough, and at least as tall as wide (scattered blocks make
+ *       wide, flat groups), and</li>
+ *   <li>made of at least {@code minBands} colour bands going up, for example
+ *       red-blue-red. A red shirt over blue jeans is only 2 bands, and the pen
+ *       walls are 1.</li>
+ * </ul>
  *
  * <p>Image coordinates in pixels: x to the right, y down. No FTC classes, so
  * it can be unit-tested on a laptop.
@@ -23,34 +29,45 @@ public final class TowerFinder {
     private TowerFinder() {
     }
 
-    /** An upright rectangle in the image, and which colours it contains. */
+    /**
+     * An upright rectangle in the image. A single blob has one colour; a group
+     * of touching blobs keeps the blobs it was made from.
+     */
     public static final class Box {
         public final double x;
         public final double y;
         public final double width;
         public final double height;
-        /** One bit per colour (bit 0 = the first colour detector, and so on). */
-        public final int colours;
+        /** Which colour detector found it (0, 1, 2...), or -1 for a group or unknown. */
+        public final int colour;
+        /** The blobs a group is made of; just this box for a single blob. */
+        public final List<Box> members;
 
         public Box(double x, double y, double width, double height) {
-            this(x, y, width, height, 0);
+            this(x, y, width, height, -1);
         }
 
-        public Box(double x, double y, double width, double height, int colours) {
+        private Box(double x, double y, double width, double height, int colour) {
             this.x = x;
             this.y = y;
             this.width = width;
             this.height = height;
-            this.colours = colours;
+            this.colour = colour;
+            this.members = Collections.singletonList(this);
+        }
+
+        private Box(double x, double y, double width, double height, List<Box> members) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
+            this.colour = -1;
+            this.members = Collections.unmodifiableList(members);
         }
 
         /** A blob found by colour detector number {@code colourIndex}. */
         public static Box ofColour(double x, double y, double width, double height, int colourIndex) {
-            return new Box(x, y, width, height, 1 << colourIndex);
-        }
-
-        public int colourCount() {
-            return Integer.bitCount(colours);
+            return new Box(x, y, width, height, colourIndex);
         }
 
         public double right() {
@@ -65,8 +82,37 @@ public final class TowerFinder {
             return x + width / 2;
         }
 
+        public double centreY() {
+            return y + height / 2;
+        }
+
         public double area() {
             return width * height;
+        }
+
+        /**
+         * How many colour bands the box has going up: its member blobs sorted
+         * by height in the image, counting each change of colour. Red-blue-red
+         * is 3; red-red-blue is 2 (and the two reds would have merged into one
+         * blob anyway).
+         */
+        public int bands() {
+            List<Box> sorted = new ArrayList<>(members);
+            Collections.sort(sorted, new Comparator<Box>() {
+                @Override
+                public int compare(Box a, Box b) {
+                    return Double.compare(a.centreY(), b.centreY());
+                }
+            });
+            int bands = 0;
+            int previous = Integer.MIN_VALUE;
+            for (Box b : sorted) {
+                if (b.colour != previous) {
+                    bands++;
+                    previous = b.colour;
+                }
+            }
+            return bands;
         }
 
         /** True if the boxes overlap, or are within {@code gap} pixels of each other. */
@@ -78,14 +124,16 @@ public final class TowerFinder {
         Box union(Box o) {
             double left = Math.min(x, o.x);
             double top = Math.min(y, o.y);
+            List<Box> all = new ArrayList<>(members);
+            all.addAll(o.members);
             return new Box(left, top, Math.max(right(), o.right()) - left,
-                    Math.max(bottom(), o.bottom()) - top, colours | o.colours);
+                    Math.max(bottom(), o.bottom()) - top, all);
         }
 
         @Override
         public String toString() {
-            return String.format(java.util.Locale.US, "[%.0f,%.0f %.0fx%.0f, %d colours]",
-                    x, y, width, height, colourCount());
+            return String.format(java.util.Locale.US, "[%.0f,%.0f %.0fx%.0f, %d bands]",
+                    x, y, width, height, bands());
         }
     }
 
@@ -113,14 +161,14 @@ public final class TowerFinder {
     /**
      * The groups that look like standing towers: at least {@code minHeight}
      * pixels tall, at least {@code minTallness} times as tall as wide, and
-     * containing at least {@code minColours} different colours.
+     * with at least {@code minBands} colour bands going up.
      */
     public static List<Box> towers(List<Box> groups, double minHeight, double minTallness,
-                                   int minColours) {
+                                   int minBands) {
         List<Box> towers = new ArrayList<>();
         for (Box b : groups) {
             if (b.height >= minHeight && b.height >= minTallness * b.width
-                    && b.colourCount() >= minColours) {
+                    && b.bands() >= minBands) {
                 towers.add(b);
             }
         }
@@ -143,8 +191,8 @@ public final class TowerFinder {
 
     /** All in one: blobs in, the tower to attack out (or null). */
     public static Box findTarget(List<Box> blobs, double gap, double minHeight, double minTallness,
-                                 int minColours) {
-        return closest(towers(group(blobs, gap), minHeight, minTallness, minColours));
+                                 int minBands) {
+        return closest(towers(group(blobs, gap), minHeight, minTallness, minBands));
     }
 
     /**
