@@ -178,8 +178,18 @@ Gamepad 2: A starts hunting (with the robot in the middle of the pen), B stops
 (the dance mat drives until then), hold the right trigger to take over, X
 resets the counter, Y resets the heading.
 
-The Dashboard shows the camera view with the detected blobs outlined. Every
-setting is in the "Swerve Tower Hunter" group: which colours to hunt, the
+The Dashboard's camera view shows what the robot decided, drawn by
+`TowerVision`: every blob outlined in its colour, groups that aren't towers in
+grey with the reason ("2 bands", "too flat", "too short"), towers in green with
+their band count, and the target in magenta with its bearing and a line from
+the robot's aim, plus the hunt status along the top. Handy for explaining to
+kids why their tower does or doesn't count. Here's a mock-up (a made-up scene
+on the left; the right uses the real TowerFinder's decisions and the same
+drawing as the robot):
+
+![Mock-up of the labelled camera view](doc/images/tower-hunter-camera-mock.png)
+
+Every setting is in the "Swerve Tower Hunter" group: which colours to hunt, the
 band, size and shape thresholds, how much of the top of the image to ignore
 (`ROI_TOP`, so people beyond the walls don't count; applied at init), and the
 speeds. Tilting the camera down so the pen floor fills the view still helps,

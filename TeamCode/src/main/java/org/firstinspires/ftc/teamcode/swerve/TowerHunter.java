@@ -14,9 +14,8 @@ import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.opencv.ColorBlobLocatorProcessor;
 import org.firstinspires.ftc.vision.opencv.ColorRange;
 import org.firstinspires.ftc.vision.opencv.ImageRegion;
-import org.opencv.core.Rect;
+import org.opencv.core.Scalar;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -67,6 +66,8 @@ public class TowerHunter extends LinearOpMode {
      * the walls out of view. Applied at init.
      */
     public static double ROI_TOP = 0.4;
+    /** At most this many labelled pictures a second to FTC Dashboard. Applied at init. */
+    public static double STREAM_MAX_FPS = 10;
     public static boolean HUNT_RED = true;
     public static boolean HUNT_BLUE = true;
     public static boolean HUNT_YELLOW = true;
@@ -74,7 +75,7 @@ public class TowerHunter extends LinearOpMode {
     public static boolean HUNT_GREEN = false;
     /** Blobs smaller than this (pixels) are ignored as noise. */
     public static double MIN_BLOB_AREA = 60;
-    /** Blobs closer than this (pixels) count as touching, so join one group. */
+    /** Blobs stacked closer than this (pixels, vertically) count as touching, so join one group. */
     public static double GROUP_GAP_PX = 6;
     /**
      * A tower must be at least this tall (pixels) and this many times taller
@@ -173,18 +174,25 @@ public class TowerHunter extends LinearOpMode {
                     .setBlurSize(5)
                     .build();
         }
+        // Runs after the detectors: finds the towers and draws a labelled
+        // picture of what it decided, which is what the Dashboard shows.
+        TowerVision vision = new TowerVision(detectors, new Scalar[]{
+                new Scalar(255, 60, 60, 255), new Scalar(60, 120, 255, 255),
+                new Scalar(255, 220, 0, 255), new Scalar(0, 200, 0, 255)});
         VisionPortal portal = new VisionPortal.Builder()
                 .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
                 .setCameraResolution(new Size(IMAGE_WIDTH, IMAGE_HEIGHT))
                 .addProcessors(detectors)
+                .addProcessor(vision)
                 .build();
-        Dashboard.streamCamera(portal);
+        Dashboard.streamCamera(vision, STREAM_MAX_FPS);
         // Switch off the colours turned off in the settings (green by default)
         // straight away; the loop below keeps following the settings.
         boolean[] detectorOn = {HUNT_RED, HUNT_BLUE, HUNT_YELLOW, HUNT_GREEN};
         for (int i = 0; i < detectors.length; i++) {
             portal.setProcessorEnabled(detectors[i], detectorOn[i]);
         }
+        vision.setEnabled(detectorOn);
 
         telemetry.addLine("TOWER HUNTER");
         telemetry.addLine();
@@ -208,9 +216,14 @@ public class TowerHunter extends LinearOpMode {
         double chargeStartTime = 0;
         double reachedAt = -1;
         ElapsedTime clock = new ElapsedTime();
+        double lastLoop = 0;
+        double loopMs = 0;
 
         while (opModeIsActive()) {
             double now = clock.seconds();
+            // Smoothed loop time, to see how busy the Control Hub is.
+            loopMs = 0.9 * loopMs + 0.1 * (now - lastLoop) * 1000;
+            lastLoop = now;
             double headingDeg = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
             swerve.updateOdometry(headingDeg);
             double x = swerve.getX();
@@ -246,23 +259,14 @@ public class TowerHunter extends LinearOpMode {
                 if (wanted[i] != detectorOn[i]) {
                     portal.setProcessorEnabled(detectors[i], wanted[i]);
                     detectorOn[i] = wanted[i];
+                    vision.setEnabled(detectorOn);
                 }
             }
 
-            // Find the towers in the latest camera frame.
-            List<TowerFinder.Box> blobs = new ArrayList<>();
-            for (int i = 0; i < detectors.length; i++) {
-                if (!detectorOn[i]) continue;
-                for (ColorBlobLocatorProcessor.Blob blob : detectors[i].getBlobs()) {
-                    if (blob.getContourArea() < MIN_BLOB_AREA) continue;
-                    Rect r = blob.getBoxFit().boundingRect();
-                    blobs.add(TowerFinder.Box.ofColour(r.x, r.y, r.width, r.height, i));
-                }
-            }
-            List<TowerFinder.Box> towers = TowerFinder.towers(
-                    TowerFinder.group(blobs, GROUP_GAP_PX), MIN_TOWER_HEIGHT_PX, MIN_TALLNESS,
-                    MIN_BANDS);
-            TowerFinder.Box target = TowerFinder.closest(towers);
+            // The towers in the latest camera frame, as TowerVision found them.
+            TowerVision.Result seen = vision.latest();
+            List<TowerFinder.Box> towers = seen.towers;
+            TowerFinder.Box target = seen.target;
             if (target != null) {
                 if (seenSince < 0) seenSince = now;
                 lastSeen = now;
@@ -382,6 +386,7 @@ public class TowerHunter extends LinearOpMode {
                 swerve.drive(command);
             }
 
+            vision.setStatus(String.format(Locale.US, "%s  smashed %d", headline(), smashed));
             telemetry.addLine(headline());
             telemetry.addLine(String.format(Locale.US, "TOWERS SMASHED: %d   (missed %d)", smashed, missed));
             telemetry.addLine();
@@ -397,7 +402,7 @@ public class TowerHunter extends LinearOpMode {
                 if (detectorOn[i]) on.append(on.length() > 0 ? ", " : "").append(colourNames[i]);
             }
             telemetry.addData("Looking for", on.length() > 0 ? on.toString() : "(nothing)");
-            telemetry.addData("Camera", "%.0f fps", portal.getFps());
+            telemetry.addData("Camera", "%.0f fps   loop %.0f ms", portal.getFps(), loopMs);
             telemetry.addLine();
             telemetry.addLine("Gamepad 2: A hunt (from the middle), B stop, hold RT to drive, X reset count");
             telemetry.update();

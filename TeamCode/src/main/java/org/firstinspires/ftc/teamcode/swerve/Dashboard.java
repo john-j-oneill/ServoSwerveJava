@@ -25,6 +25,11 @@ public final class Dashboard {
 
     /** Shows a camera (for example a VisionPortal) in the Dashboard's camera view. */
     public static void streamCamera(CameraStreamSource camera) {
-        FtcDashboard.getInstance().startCameraStream(camera, 0);
+        streamCamera(camera, 0);
+    }
+
+    /** The same, sending at most {@code maxFps} pictures a second (0 for as many as there are). */
+    public static void streamCamera(CameraStreamSource camera, double maxFps) {
+        FtcDashboard.getInstance().startCameraStream(camera, maxFps);
     }
 }

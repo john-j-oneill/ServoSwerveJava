@@ -98,6 +98,35 @@ public class TowerFinderTest {
     }
 
     @Test
+    public void knockedDownSamplesBesideATowerDontSpoilIt() {
+        // A red-blue-yellow tower with two fallen samples lying against its base.
+        List<Box> blobs = Arrays.asList(
+                flat(100, 100, RED), flat(100, 115, BLUE), flat(100, 130, YELLOW),
+                flat(30, 132, YELLOW), flat(65, 131, RED), flat(136, 132, BLUE));
+        Box target = find(blobs);
+        assertNotNull(target);
+        assertEquals(100, target.x, 1e-9);
+        assertEquals(35, target.width, 1e-9);
+    }
+
+    @Test
+    public void slightlyOffsetStacksStillCount() {
+        // Kids don't stack perfectly: each sample shifted a little.
+        List<Box> blobs = Arrays.asList(flat(100, 100, RED), flat(110, 115, BLUE), flat(95, 130, YELLOW));
+        assertNotNull(find(blobs));
+    }
+
+    @Test
+    public void rejectReasonsExplainWhy() {
+        assertEquals("too short", TowerFinder.rejectReason(flat(0, 0, RED), MIN_HEIGHT, TALLNESS, MIN_BANDS));
+        assertEquals("too flat", TowerFinder.rejectReason(
+                Box.ofColour(0, 0, 100, 40, RED), MIN_HEIGHT, TALLNESS, MIN_BANDS));
+        Box twoBands = TowerFinder.group(Arrays.asList(
+                Box.ofColour(0, 0, 20, 30, RED), Box.ofColour(0, 30, 20, 30, BLUE)), GAP).get(0);
+        assertEquals("2 bands", TowerFinder.rejectReason(twoBands, MIN_HEIGHT, TALLNESS, MIN_BANDS));
+    }
+
+    @Test
     public void goesForTheClosestTower() {
         // Two towers; the second stands lower in the image, so it's nearer.
         List<Box> blobs = Arrays.asList(

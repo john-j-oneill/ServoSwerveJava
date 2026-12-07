@@ -11,11 +11,13 @@ import java.util.List;
  * <p>Built for Into The Deep samples (red, blue and yellow, about 3.5 x 1.5 x
  * 1.5 inches). Blocks of one colour that touch merge into a single blob, so
  * the camera can't count them; but every change of colour going up a stack
- * is visible. So blobs that touch are merged into groups, each remembering
- * its member blobs, and a tower is a group that is:
+ * is visible. So blobs stacked on top of each other (touching vertically, and
+ * overlapping side to side) are merged into groups, each remembering its
+ * member blobs. Blobs merely side by side, like knocked-down samples lying
+ * next to a tower's base, stay separate. A tower is a group that is:
  * <ul>
- *   <li>tall enough, and at least as tall as wide (scattered blocks make
- *       wide, flat groups), and</li>
+ *   <li>tall enough, and at least as tall as its widest block (two flat
+ *       samples stacked are still wider than tall), and</li>
  *   <li>made of at least {@code minBands} colour bands going up, for example
  *       red-blue-red. A red shirt over blue jeans is only 2 bands, and the pen
  *       walls are 1.</li>
@@ -91,6 +93,19 @@ public final class TowerFinder {
         }
 
         /**
+         * The width of the widest single blob in the box. Used for "taller
+         * than wide", so a tower stacked slightly crooked isn't judged by its
+         * overall, wider outline.
+         */
+        public double widestMember() {
+            double widest = 0;
+            for (Box m : members) {
+                widest = Math.max(widest, m.width);
+            }
+            return widest;
+        }
+
+        /**
          * How many colour bands the box has going up: its member blobs sorted
          * by height in the image, counting each change of colour. Red-blue-red
          * is 3; red-red-blue is 2 (and the two reds would have merged into one
@@ -115,10 +130,15 @@ public final class TowerFinder {
             return bands;
         }
 
-        /** True if the boxes overlap, or are within {@code gap} pixels of each other. */
-        boolean near(Box o, double gap) {
-            return x - gap <= o.right() && o.x - gap <= right()
-                    && y - gap <= o.bottom() && o.y - gap <= bottom();
+        /**
+         * True if one box sits on the other: within {@code gap} pixels
+         * vertically, and overlapping side to side by at least half the
+         * narrower box's width.
+         */
+        boolean stackedWith(Box o, double gap) {
+            boolean verticallyNear = y - gap <= o.bottom() && o.y - gap <= bottom();
+            double overlap = Math.min(right(), o.right()) - Math.max(x, o.x);
+            return verticallyNear && overlap >= 0.5 * Math.min(width, o.width);
         }
 
         Box union(Box o) {
@@ -137,7 +157,7 @@ public final class TowerFinder {
         }
     }
 
-    /** Merges boxes that touch or overlap (within {@code gap} pixels) into groups. */
+    /** Merges boxes stacked on each other (within {@code gap} pixels vertically) into groups. */
     public static List<Box> group(List<Box> boxes, double gap) {
         List<Box> groups = new ArrayList<>(boxes);
         boolean merged = true;
@@ -146,7 +166,7 @@ public final class TowerFinder {
             outer:
             for (int i = 0; i < groups.size(); i++) {
                 for (int j = i + 1; j < groups.size(); j++) {
-                    if (groups.get(i).near(groups.get(j), gap)) {
+                    if (groups.get(i).stackedWith(groups.get(j), gap)) {
                         groups.set(i, groups.get(i).union(groups.get(j)));
                         groups.remove(j);
                         merged = true;
@@ -167,12 +187,29 @@ public final class TowerFinder {
                                    int minBands) {
         List<Box> towers = new ArrayList<>();
         for (Box b : groups) {
-            if (b.height >= minHeight && b.height >= minTallness * b.width
-                    && b.bands() >= minBands) {
+            if (rejectReason(b, minHeight, minTallness, minBands) == null) {
                 towers.add(b);
             }
         }
         return towers;
+    }
+
+    /**
+     * Why a group isn't a tower, in a few words for the camera view ("2 bands",
+     * "too flat", "too short"), or null if it is one.
+     */
+    public static String rejectReason(Box group, double minHeight, double minTallness, int minBands) {
+        if (group.height < minHeight) {
+            return "too short";
+        }
+        if (group.height < minTallness * group.widestMember()) {
+            return "too flat";
+        }
+        int bands = group.bands();
+        if (bands < minBands) {
+            return bands == 1 ? "1 band" : bands + " bands";
+        }
+        return null;
     }
 
     /**
