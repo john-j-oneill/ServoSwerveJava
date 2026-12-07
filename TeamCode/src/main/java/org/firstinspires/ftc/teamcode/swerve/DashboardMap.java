@@ -17,7 +17,7 @@ import java.util.Iterator;
  * recorded path, for Record Auto and Replay Auto.
  *
  * <p>Call update() once per loop, after SwerveDrive.updateOdometry() and
- * drive().
+ * drive(). Does nothing when {@link Dashboard#ENABLED} is false.
  *
  * <p>Odometry measures from where the robot was at the last reset, with +y
  * the way it faced. MAP_START_* put that spot and direction on the field
@@ -84,6 +84,9 @@ public class DashboardMap {
     }
 
     public void update(double headingDeg) {
+        if (!Dashboard.ENABLED) {
+            return;
+        }
         double x = swerve.getX();
         double y = swerve.getY();
         double[] lastPoint = trail.peekLast();

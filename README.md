@@ -83,6 +83,17 @@ The OpModes send their telemetry to [FTC Dashboard](https://acmerobotics.github.
 too: on the hub's Wi-Fi, open `http://192.168.43.1:8080/dash`. The library is
 already in `build.dependencies.gradle`.
 
+> **Using this at a competition? Turn the Dashboard off.** It's great for
+> practice and tuning, but rule R704 D of the 2026-27 competition manual
+> allows streaming only through the Driver Station app, and names FTC
+> Dashboard among the prohibited third-party streaming services (as well as
+> banning continuous video streams). Our reading is that it must be off on
+> the robot, not just unconnected. Before an event, set `Dashboard.ENABLED`
+> to `false` (in `Dashboard.java`) and redeploy, which stops everything these
+> OpModes send to it, and turn off the Dashboard library itself (see its
+> documentation, or build without it). If in doubt, talk to your friendly
+> local robot inspector or ask on the official FTC Q&A forum.
+
 On the Dashboard:
 
 - **Field view**: every OpMode draws the robot where odometry thinks it is,
