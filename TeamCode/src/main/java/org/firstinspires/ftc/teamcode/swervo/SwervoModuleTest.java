@@ -1,0 +1,215 @@
+package org.firstinspires.ftc.teamcode.swervo;
+
+import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.swerve.Dashboard;
+
+import java.util.Locale;
+
+/**
+ * Bench test for one Swervo module: its drive motor, its continuous-rotation
+ * steering servo and the AS5600 that reads the wheel's angle. Wheel off the
+ * ground. Names and gains are Dashboard settings ("Swervo Module Test"), so
+ * any slot can be tested.
+ *
+ * <p>Configuration (on the Driver Station): the motor (default Swerve1), the
+ * servo as a <b>Continuous Rotation Servo</b> (default SSwerve1), and the
+ * AS5600 as an <b>Analog Input</b> on the analog port it's plugged into
+ * (default Steer1).
+ *
+ * <p>A switches between the two modes:
+ * <ul>
+ *   <li><b>Raw</b>: left stick X turns the servo, right stick Y spins the
+ *       wheel, nothing closed-loop. Check the angle follows: turn the wheel
+ *       by hand counter-clockwise (seen from above) and the angle should go
+ *       up; if it goes down, set SENSOR_SIGN to -1. Then push the left stick:
+ *       the screen says which SERVO_SIGN makes positive power turn it the
+ *       same way the angle counts.</li>
+ *   <li><b>Hold</b>: the wheel steers to a heading using the AS5600. Right
+ *       stick points it (up is straight ahead), or the D-pad: up 0, left 90,
+ *       down 180, right -90. Left stick Y spins the wheel, run backwards when
+ *       it has flipped round rather than turn more than a quarter turn.</li>
+ * </ul>
+ * X sets "straight ahead" to wherever the wheel points now (line it up with
+ * the module first); copy the ZERO_DEG it shows into the code to keep it.
+ */
+@Config("Swervo Module Test")
+@TeleOp(name = "Swervo Module Test", group = "Swervo")
+public class SwervoModuleTest extends LinearOpMode {
+
+    public static String MOTOR = "Swerve1";
+    public static String SERVO = "SSwerve1";
+    public static String SENSOR = "Steer1";
+
+    /** The sensor's reading with the wheel straight ahead. X sets it. */
+    public static double ZERO_DEG = 0;
+    /** +1 if the sensor's angle goes up as the wheel turns counter-clockwise (from above), else -1. */
+    public static int SENSOR_SIGN = 1;
+    /** +1 if positive servo power turns the wheel counter-clockwise, else -1. */
+    public static int SERVO_SIGN = 1;
+    /** The AS5600's output over one turn: 0 V up to this (its supply, the hub's 3.3 V). */
+    public static double FULL_SCALE_VOLTS = 3.3;
+
+    public static double KP = 0.01;
+    public static double MIN_POWER = 0.08;
+    public static double MAX_POWER = 0.6;
+    public static double DEADBAND_DEG = 2;
+    public static boolean ALLOW_FLIP = true;
+    public static double DRIVE_SCALE = 0.4;
+    public static double STICK_THRESHOLD = 0.5;
+
+    private enum Mode { RAW, HOLD }
+
+    @Override
+    public void runOpMode() {
+        telemetry = Dashboard.wrap(telemetry);
+        DcMotorEx motor = hardwareMap.tryGet(DcMotorEx.class, MOTOR);
+        CRServo servo = hardwareMap.tryGet(CRServo.class, SERVO);
+        AnalogInput sensor = hardwareMap.tryGet(AnalogInput.class, SENSOR);
+
+        if (motor != null) {
+            motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        }
+
+        telemetry.addLine("SWERVO MODULE TEST (wheel off the ground)");
+        telemetry.addLine(missing(motor, "motor", MOTOR, "a motor"));
+        telemetry.addLine(missing(servo, "servo", SERVO, "a Continuous Rotation Servo "
+                + "(not a plain Servo)"));
+        telemetry.addLine(missing(sensor, "AS5600", SENSOR, "an Analog Input on the port "
+                + "it's plugged into"));
+        telemetry.addLine();
+        telemetry.addLine("A: raw / hold.  X: straight ahead is here.");
+        telemetry.update();
+        waitForStart();
+
+        Mode mode = Mode.RAW;
+        boolean lastA = false;
+        boolean lastX = false;
+        double target = 0;
+        double minVolts = Double.MAX_VALUE;
+        double maxVolts = 0;
+        double lastAngle = Double.NaN;
+        double rate = 0;
+        double sinceMoving = 0;
+        double lastAbsError = Double.NaN;
+        double sinceErrorGrew = 0;
+        ElapsedTime clock = new ElapsedTime();
+
+        while (opModeIsActive()) {
+            double dt = Math.max(1e-3, clock.seconds());
+            clock.reset();
+
+            if (gamepad1.a && !lastA) {
+                mode = mode == Mode.RAW ? Mode.HOLD : Mode.RAW;
+                lastAbsError = Double.NaN;
+            }
+            lastA = gamepad1.a;
+
+            double volts = sensor == null ? Double.NaN : sensor.getVoltage();
+            double sensorDeg = SwervoSteering.sensorDegrees(volts, FULL_SCALE_VOLTS);
+            if (gamepad1.x && !lastX && sensor != null) {
+                ZERO_DEG = sensorDeg;
+                target = 0;
+            }
+            lastX = gamepad1.x;
+            double angle = SwervoSteering.wheelDegrees(sensorDeg, ZERO_DEG, SENSOR_SIGN);
+            if (sensor != null) {
+                minVolts = Math.min(minVolts, volts);
+                maxVolts = Math.max(maxVolts, volts);
+                if (!Double.isNaN(lastAngle)) {
+                    // smoothed, degrees a second
+                    rate += 0.3 * (SwervoSteering.delta(lastAngle, angle) / dt - rate);
+                }
+                lastAngle = angle;
+            }
+
+            double servoPower;
+            double drivePower;
+            String status = "";
+            if (mode == Mode.RAW) {
+                servoPower = gamepad1.left_stick_x;
+                drivePower = -gamepad1.right_stick_y * DRIVE_SCALE;
+                if (Math.abs(servoPower) > 0.15 && Math.abs(rate) > 20) {
+                    int suggested = Math.signum(rate) == Math.signum(servoPower) ? 1 : -1;
+                    status = "Positive power turns it the way the angle counts: SERVO_SIGN = "
+                            + suggested + (suggested == SERVO_SIGN ? " (as set)" : "  <-- CHANGE IT");
+                }
+            } else {
+                double sx = gamepad1.right_stick_x;
+                double sy = -gamepad1.right_stick_y;
+                if (Math.hypot(sx, sy) > STICK_THRESHOLD) {
+                    target = Math.toDegrees(Math.atan2(-sx, sy));
+                }
+                if (gamepad1.dpad_up) target = 0;
+                if (gamepad1.dpad_left) target = 90;
+                if (gamepad1.dpad_down) target = 180;
+                if (gamepad1.dpad_right) target = -90;
+                SwervoSteering.Plan plan = SwervoSteering.plan(angle, target, ALLOW_FLIP);
+                double power = sensor == null ? 0 : SwervoSteering.servoPower(plan.errorDeg, KP,
+                        MIN_POWER, MAX_POWER, DEADBAND_DEG);
+                servoPower = SERVO_SIGN * power;
+                drivePower = -gamepad1.left_stick_y * DRIVE_SCALE * plan.driveSign;
+
+                // Running away (the error keeps growing under power): the signs are wrong.
+                double absError = Math.abs(plan.errorDeg);
+                if (power != 0 && !Double.isNaN(lastAbsError) && absError > lastAbsError + 0.5) {
+                    sinceErrorGrew += dt;
+                } else if (absError < lastAbsError - 0.5 || power == 0) {
+                    sinceErrorGrew = 0;
+                }
+                lastAbsError = absError;
+                // Not turning at all under power: wiring, or MIN_POWER too low.
+                sinceMoving = (power != 0 && Math.abs(rate) < 5) ? sinceMoving + dt : 0;
+                if (sinceErrorGrew > 0.4) {
+                    status = "Turning the WRONG way: check SENSOR_SIGN, then flip SERVO_SIGN.";
+                } else if (sinceMoving > 1.5) {
+                    status = "Not turning: check the servo's wiring and power, or raise MIN_POWER.";
+                } else {
+                    status = String.format(Locale.US, "Error %.1f deg%s", plan.errorDeg,
+                            plan.driveSign < 0 ? " (flipped: wheel runs backwards)" : "");
+                }
+            }
+
+            if (servo != null) servo.setPower(servoPower);
+            if (motor != null) motor.setPower(drivePower);
+
+            telemetry.addData("Mode", mode == Mode.RAW ? "RAW (A for hold)" : "HOLD (A for raw)");
+            if (sensor != null) {
+                telemetry.addData("Angle", "%.1f deg   (target %.0f)", angle, target);
+                telemetry.addData("Rate", "%.0f deg/s", rate);
+                telemetry.addData("AS5600", "%.3f V  = %.1f deg raw  (seen %.3f to %.3f V)",
+                        volts, sensorDeg, minVolts, maxVolts);
+                telemetry.addData("ZERO_DEG", "%.1f  (X sets it; put it in the code to keep it)", ZERO_DEG);
+            }
+            telemetry.addData("Servo power", "%.2f", servoPower);
+            if (motor != null) {
+                telemetry.addData("Drive", "power %.2f   ticks %d   %.0f ticks/s", drivePower,
+                        motor.getCurrentPosition(), motor.getVelocity());
+            }
+            if (!status.isEmpty()) telemetry.addLine(status);
+            if (sensor != null && maxVolts - minVolts > 0.5 && maxVolts > FULL_SCALE_VOLTS + 0.05) {
+                telemetry.addLine(String.format(Locale.US, "The AS5600 reads past %.2f V: raise "
+                        + "FULL_SCALE_VOLTS to about %.2f.", FULL_SCALE_VOLTS, maxVolts));
+            }
+            telemetry.update();
+        }
+
+        if (servo != null) servo.setPower(0);
+        if (motor != null) motor.setPower(0);
+    }
+
+    private static String missing(Object device, String what, String name, String kind) {
+        return device != null
+                ? String.format("%s: %s  OK", what, name)
+                : String.format("%s: NOT FOUND. Add \"%s\" to the configuration as %s.", what, name, kind);
+    }
+}

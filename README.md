@@ -42,6 +42,31 @@ replay, and more) run on a laptop, no robot needed:
 | Record Auto | TeleOp | Drive an autonomous and save it to a slot. |
 | Replay Auto | Autonomous | Plays a recorded slot back, correcting toward the recorded path. |
 | Swerve Self Test | Autonomous | Runs through every move with no gamepad, then returns to its start. |
+| Swervo Module Test | TeleOp | Bench test for one Swervo module (continuous servo + AS5600): raw and closed-loop steering. |
+
+## Swervo modules (in progress)
+
+The new Swervo modules ([hondar-kutxa](https://github.com/john-j-oneill/hondar-kutxa/tree/main/swervo-module))
+steer with a continuous-rotation MG995 turning the wheel 1:1, and an AS5600 under a magnet in the
+servo pulley reads the wheel's absolute angle as a voltage. So steering is closed-loop on that
+angle, not a servo position. Their code lives in `swervo/`, apart from the old modules' `swerve/`.
+
+**Swervo Module Test** checks one module on the bench, wheel off the ground. In the robot
+configuration: the motor (default `Swerve1`), the servo as a **Continuous Rotation Servo**
+(default `SSwerve1`) and the AS5600 as an **Analog Input** on the port it's plugged into (default
+`Steer1`); other names are Dashboard settings. Then:
+
+1. **Raw** (A toggles): turn the wheel by hand counter-clockwise (from above). The angle should go
+   up; if not, set `SENSOR_SIGN` to -1. Push the left stick: the screen says which `SERVO_SIGN`
+   makes positive power turn it the way the angle counts. Right stick Y spins the wheel. Watch the
+   AS5600's voltage range over a turn (about 0 to 3.3 V).
+2. Line the wheel up straight ahead and press **X**: that's `ZERO_DEG` (copy it into the code).
+3. **Hold**: the right stick or D-pad points the wheel; tune `KP`, `MIN_POWER` (the least power
+   that moves the servo) and `DEADBAND_DEG` in Dashboard. Past 90 degrees it flips and runs the
+   wheel backwards instead. It warns if the wheel turns the wrong way or doesn't move.
+
+`SwervoSteering` holds the math (angle from voltage, the shortest turn, the power curve), with
+laptop tests in `SwervoSteeringTest`.
 
 ## Layout
 
