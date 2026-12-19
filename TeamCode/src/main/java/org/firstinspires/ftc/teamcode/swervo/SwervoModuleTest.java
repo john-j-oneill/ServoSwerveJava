@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.swerve.Dashboard;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -80,16 +82,32 @@ public class SwervoModuleTest extends LinearOpMode {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        telemetry.addLine("SWERVO MODULE TEST (wheel off the ground)");
-        telemetry.addLine(missing(motor, "motor", MOTOR, "a motor"));
-        telemetry.addLine(missing(servo, "servo", SERVO, "a Continuous Rotation Servo "
-                + "(not a plain Servo)"));
-        telemetry.addLine(missing(sensor, "AS5600", SENSOR, "an Analog Input on the port "
-                + "it's plugged into"));
-        telemetry.addLine();
-        telemetry.addLine("A: raw / hold.  X: straight ahead is here.");
-        telemetry.update();
-        waitForStart();
+        // every analog input in the configuration, to check the AS5600s' wiring (before START too)
+        List<AnalogInput> analogs = new ArrayList<>();
+        List<String> analogNames = new ArrayList<>();
+        for (AnalogInput a : hardwareMap.getAll(AnalogInput.class)) {
+            analogs.add(a);
+            StringBuilder name = new StringBuilder();   // (no String.join on the hub's Android 7)
+            for (String n : hardwareMap.getNamesOf(a)) {
+                name.append(name.length() > 0 ? "/" : "").append(n);
+            }
+            analogNames.add(name.toString());
+        }
+
+        while (opModeInInit()) {
+            telemetry.addLine("SWERVO MODULE TEST (wheel off the ground)");
+            telemetry.addLine(missing(motor, "motor", MOTOR, "a motor"));
+            telemetry.addLine(missing(servo, "servo", SERVO, "a Continuous Rotation Servo "
+                    + "(not a plain Servo)"));
+            telemetry.addLine(missing(sensor, "AS5600", SENSOR, "an Analog Input on the port "
+                    + "it's plugged into"));
+            telemetry.addLine();
+            addAnalogs(analogs, analogNames);
+            telemetry.addLine();
+            telemetry.addLine("A: raw / hold.  X: straight ahead is here.");
+            telemetry.update();
+            sleep(50);
+        }
 
         Mode mode = Mode.RAW;
         boolean lastA = false;
@@ -196,6 +214,7 @@ public class SwervoModuleTest extends LinearOpMode {
                         motor.getCurrentPosition(), motor.getVelocity());
             }
             if (!status.isEmpty()) telemetry.addLine(status);
+            addAnalogs(analogs, analogNames);
             if (sensor != null && maxVolts - minVolts > 0.5 && maxVolts > FULL_SCALE_VOLTS + 0.05) {
                 telemetry.addLine(String.format(Locale.US, "The AS5600 reads past %.2f V: raise "
                         + "FULL_SCALE_VOLTS to about %.2f.", FULL_SCALE_VOLTS, maxVolts));
@@ -205,6 +224,13 @@ public class SwervoModuleTest extends LinearOpMode {
 
         if (servo != null) servo.setPower(0);
         if (motor != null) motor.setPower(0);
+    }
+
+    /** Each analog input's voltage. An AS5600 reads 0 to 3.3 V over a turn; a steady 0 V usually means no power or OUT not connected. */
+    private void addAnalogs(List<AnalogInput> analogs, List<String> names) {
+        for (int i = 0; i < analogs.size(); i++) {
+            telemetry.addData("Analog " + names.get(i), "%.3f V", analogs.get(i).getVoltage());
+        }
     }
 
     private static String missing(Object device, String what, String name, String kind) {
