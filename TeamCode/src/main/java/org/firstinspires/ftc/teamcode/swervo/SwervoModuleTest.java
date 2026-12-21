@@ -24,7 +24,11 @@ import java.util.Locale;
  * <p>Configuration (on the Driver Station): the motor (default Swerve1), the
  * servo as a <b>Continuous Rotation Servo</b> (default SSwerve1), and the
  * AS5600 as an <b>Analog Input</b> on the analog port it's plugged into
- * (default Steer1).
+ * (default Steer2) and/or as an <b>AS5600 Magnetic Encoder</b> on the I2C bus
+ * it's wired to (default name AS5600). Every analog input's voltage and what
+ * the AS5600 says over I2C (magnet found? angle? what its OUT pin is set to)
+ * show from init on, to check the wiring. Steering uses the I2C angle when
+ * that answers (USE_I2C), else the analog one.
  *
  * <p>A switches between the two modes:
  * <ul>
@@ -48,7 +52,11 @@ public class SwervoModuleTest extends LinearOpMode {
 
     public static String MOTOR = "Swerve1";
     public static String SERVO = "SSwerve1";
-    public static String SENSOR = "Steer1";
+    public static String SENSOR = "Steer2";
+    /** The AS5600 on I2C (configured as "AS5600 Magnetic Encoder"), if it's wired that way too. */
+    public static String I2C_SENSOR = "AS5600";
+    /** Steer by the I2C angle when that sensor answers, else by the analog one. */
+    public static boolean USE_I2C = true;
 
     /** The sensor's reading with the wheel straight ahead. X sets it. */
     public static double ZERO_DEG = 0;
@@ -75,6 +83,7 @@ public class SwervoModuleTest extends LinearOpMode {
         DcMotorEx motor = hardwareMap.tryGet(DcMotorEx.class, MOTOR);
         CRServo servo = hardwareMap.tryGet(CRServo.class, SERVO);
         AnalogInput sensor = hardwareMap.tryGet(AnalogInput.class, SENSOR);
+        AS5600 i2c = hardwareMap.tryGet(AS5600.class, I2C_SENSOR);
 
         if (motor != null) {
             motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -101,8 +110,11 @@ public class SwervoModuleTest extends LinearOpMode {
                     + "(not a plain Servo)"));
             telemetry.addLine(missing(sensor, "AS5600", SENSOR, "an Analog Input on the port "
                     + "it's plugged into"));
+            telemetry.addLine(i2c != null ? "AS5600 (I2C): " + I2C_SENSOR + "  OK"
+                    : "AS5600 (I2C): none (optional: add \"" + I2C_SENSOR + "\" as an AS5600 Magnetic Encoder on its I2C bus)");
             telemetry.addLine();
             addAnalogs(analogs, analogNames);
+            addI2c(i2c);
             telemetry.addLine();
             telemetry.addLine("A: raw / hold.  X: straight ahead is here.");
             telemetry.update();
@@ -133,8 +145,10 @@ public class SwervoModuleTest extends LinearOpMode {
             lastA = gamepad1.a;
 
             double volts = sensor == null ? Double.NaN : sensor.getVoltage();
-            double sensorDeg = SwervoSteering.sensorDegrees(volts, FULL_SCALE_VOLTS);
-            if (gamepad1.x && !lastX && sensor != null) {
+            boolean fromI2c = USE_I2C && i2c != null;
+            double sensorDeg = fromI2c ? i2c.rawDegrees() : SwervoSteering.sensorDegrees(volts, FULL_SCALE_VOLTS);
+            boolean haveAngle = fromI2c || sensor != null;
+            if (gamepad1.x && !lastX && haveAngle) {
                 ZERO_DEG = sensorDeg;
                 target = 0;
             }
@@ -143,6 +157,8 @@ public class SwervoModuleTest extends LinearOpMode {
             if (sensor != null) {
                 minVolts = Math.min(minVolts, volts);
                 maxVolts = Math.max(maxVolts, volts);
+            }
+            if (haveAngle) {
                 if (!Double.isNaN(lastAngle)) {
                     // smoothed, degrees a second
                     rate += 0.3 * (SwervoSteering.delta(lastAngle, angle) / dt - rate);
@@ -172,7 +188,7 @@ public class SwervoModuleTest extends LinearOpMode {
                 if (gamepad1.dpad_down) target = 180;
                 if (gamepad1.dpad_right) target = -90;
                 SwervoSteering.Plan plan = SwervoSteering.plan(angle, target, ALLOW_FLIP);
-                double power = sensor == null ? 0 : SwervoSteering.servoPower(plan.errorDeg, KP,
+                double power = !haveAngle ? 0 : SwervoSteering.servoPower(plan.errorDeg, KP,
                         MIN_POWER, MAX_POWER, DEADBAND_DEG);
                 servoPower = SERVO_SIGN * power;
                 drivePower = -gamepad1.left_stick_y * DRIVE_SCALE * plan.driveSign;
@@ -201,11 +217,16 @@ public class SwervoModuleTest extends LinearOpMode {
             if (motor != null) motor.setPower(drivePower);
 
             telemetry.addData("Mode", mode == Mode.RAW ? "RAW (A for hold)" : "HOLD (A for raw)");
+            if (haveAngle) {
+                telemetry.addData("Angle", "%.1f deg   (target %.0f)  from %s", angle, target,
+                        fromI2c ? "I2C" : "analog");
+            }
             if (sensor != null) {
-                telemetry.addData("Angle", "%.1f deg   (target %.0f)", angle, target);
                 telemetry.addData("Rate", "%.0f deg/s", rate);
                 telemetry.addData("AS5600", "%.3f V  = %.1f deg raw  (seen %.3f to %.3f V)",
                         volts, sensorDeg, minVolts, maxVolts);
+            }
+            if (haveAngle) {
                 telemetry.addData("ZERO_DEG", "%.1f  (X sets it; put it in the code to keep it)", ZERO_DEG);
             }
             telemetry.addData("Servo power", "%.2f", servoPower);
@@ -215,6 +236,7 @@ public class SwervoModuleTest extends LinearOpMode {
             }
             if (!status.isEmpty()) telemetry.addLine(status);
             addAnalogs(analogs, analogNames);
+            addI2c(i2c);
             if (sensor != null && maxVolts - minVolts > 0.5 && maxVolts > FULL_SCALE_VOLTS + 0.05) {
                 telemetry.addLine(String.format(Locale.US, "The AS5600 reads past %.2f V: raise "
                         + "FULL_SCALE_VOLTS to about %.2f.", FULL_SCALE_VOLTS, maxVolts));
@@ -231,6 +253,29 @@ public class SwervoModuleTest extends LinearOpMode {
         for (int i = 0; i < analogs.size(); i++) {
             telemetry.addData("Analog " + names.get(i), "%.3f V", analogs.get(i).getVoltage());
         }
+    }
+
+    /** What the AS5600 says over I2C: whether it answers, the magnet, the angle, and what OUT is set to give. */
+    private void addI2c(AS5600 i2c) {
+        if (i2c == null) {
+            return;
+        }
+        int status = i2c.status();
+        int agc = i2c.agc();
+        int magnitude = i2c.magnitude();
+        int conf = i2c.conf();
+        if (status == 0 && agc == 0 && magnitude == 0 && conf == 0) {
+            telemetry.addLine("AS5600 (I2C): reads all zeros: not answering? Check SDA/SCL, 3.3 V, GND.");
+            return;
+        }
+        String magnet = AS5600.magnetDetected(status) ? "detected" : "NOT detected";
+        if (AS5600.magnetTooWeak(status)) magnet += ", too weak (closer)";
+        if (AS5600.magnetTooStrong(status)) magnet += ", too strong (farther)";
+        telemetry.addData("I2C magnet", "%s  (AGC %d, magnitude %d)", magnet, agc, magnitude);
+        telemetry.addData("I2C angle", "raw %d = %.1f deg, filtered %d", i2c.rawAngle(),
+                i2c.rawDegrees(), i2c.angle());
+        telemetry.addData("I2C OUT pin", "%s  (CONF 0x%04X, burned %d times)",
+                AS5600.outputMode(conf), conf, i2c.burnCount());
     }
 
     private static String missing(Object device, String what, String name, String kind) {

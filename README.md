@@ -65,6 +65,11 @@ configuration: the motor (default `Swerve1`), the servo as a **Continuous Rotati
    that moves the servo) and `DEADBAND_DEG` in Dashboard. Past 90 degrees it flips and runs the
    wheel backwards instead. It warns if the wheel turns the wrong way or doesn't move.
 
+It also shows every analog input's voltage from init on, and, if the AS5600 is wired to an I2C
+port too and configured there as an **AS5600 Magnetic Encoder** (default name `AS5600`), what the
+chip says: magnet detected or too weak/strong, the raw angle, and what its OUT pin is set to give.
+Steering then uses the I2C angle (`USE_I2C`). The driver is `AS5600.java`.
+
 `SwervoSteering` holds the math (angle from voltage, the shortest turn, the power curve), with
 laptop tests in `SwervoSteeringTest`.
 
