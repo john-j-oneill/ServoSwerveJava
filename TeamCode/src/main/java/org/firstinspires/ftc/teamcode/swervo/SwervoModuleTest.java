@@ -84,7 +84,11 @@ public class SwervoModuleTest extends LinearOpMode {
     /** 0.6 spun it at about 1000 deg/s and it coasted 100 deg after cutting: keep it slower. */
     public static double MAX_POWER = 0.25;
     public static double DEADBAND_DEG = 2;
-    public static boolean ALLOW_FLIP = true;
+    /**
+     * Past 90 degrees, aim the other way and run the wheel backwards (as driving will). Off here, so the
+     * wheel points exactly where the stick does and it's plain whether it's right.
+     */
+    public static boolean ALLOW_FLIP = false;
     public static double DRIVE_SCALE = 0.4;
     public static double STICK_THRESHOLD = 0.5;
     /** A CSV of every loop, in /sdcard/FIRST/swervo_logs/ on the hub (adb pull it). */
@@ -154,6 +158,8 @@ public class SwervoModuleTest extends LinearOpMode {
         double sinceErrorGrew = 0;
         ElapsedTime clock = new ElapsedTime();
         ElapsedTime diagnostics = new ElapsedTime();
+        lastGoodSensorDeg = Double.NaN;
+        badReads = 0;
         double loopMs = 0;
 
         BufferedWriter log = null;
@@ -166,7 +172,7 @@ public class SwervoModuleTest extends LinearOpMode {
                         + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".csv");
                 log = new BufferedWriter(new FileWriter(file));
                 log.write("t_s,mode,source,target_deg,angle_deg,error_deg,drive_sign,rate_dps,servo_power,"
-                        + "drive_power,drive_ticks,drive_tps,volts,loop_ms,kp,kd,min_power\n");
+                        + "drive_power,drive_ticks,drive_tps,volts,loop_ms,kp,kd,min_power,sensor_ok\n");
                 logName = file.getAbsolutePath();
             } catch (IOException e) {
                 logName = "couldn't open the log: " + e.getMessage();
@@ -188,8 +194,22 @@ public class SwervoModuleTest extends LinearOpMode {
 
             double volts = sensor == null ? Double.NaN : sensor.getVoltage();
             boolean fromI2c = USE_I2C && i2c != null;
-            double sensorDeg = fromI2c ? i2c.rawDegrees() : SwervoSteering.sensorDegrees(volts, FULL_SCALE_VOLTS);
-            boolean haveAngle = fromI2c || sensor != null;
+            // over I2C, a reading only counts if the chip says it sees the magnet: a bad wire reads zeros
+            boolean sensorOk = true;
+            double sensorDeg;
+            if (fromI2c) {
+                AS5600.Reading reading = i2c.read();
+                sensorOk = reading.ok();
+                if (sensorOk) {
+                    lastGoodSensorDeg = reading.degrees();
+                } else {
+                    badReads++;
+                }
+                sensorDeg = lastGoodSensorDeg;
+            } else {
+                sensorDeg = SwervoSteering.sensorDegrees(volts, FULL_SCALE_VOLTS);
+            }
+            boolean haveAngle = (fromI2c || sensor != null) && !Double.isNaN(sensorDeg);
             if (gamepad1.x && !lastX && haveAngle) {
                 ZERO_DEG = sensorDeg;
                 target = 0;
@@ -200,7 +220,7 @@ public class SwervoModuleTest extends LinearOpMode {
                 minVolts = Math.min(minVolts, volts);
                 maxVolts = Math.max(maxVolts, volts);
             }
-            if (haveAngle) {
+            if (haveAngle && sensorOk) {
                 if (!Double.isNaN(lastAngle)) {
                     // smoothed, degrees a second
                     rate += 0.3 * (SwervoSteering.delta(lastAngle, angle) / dt - rate);
@@ -235,7 +255,7 @@ public class SwervoModuleTest extends LinearOpMode {
                 logError = plan.errorDeg;
                 logSign = plan.driveSign;
                 // (the error shrinks as the angle moves toward the target, so the wheel's rate counts against it)
-                double power = !haveAngle ? 0 : SwervoSteering.pdPower(plan.errorDeg, rate, KP, KD,
+                double power = !(haveAngle && sensorOk) ? 0 : SwervoSteering.pdPower(plan.errorDeg, rate, KP, KD,
                         MIN_POWER, MAX_POWER, DEADBAND_DEG);
                 servoPower = SERVO_SIGN * power;
                 drivePower = -gamepad1.left_stick_y * DRIVE_SCALE * plan.driveSign;
@@ -250,7 +270,9 @@ public class SwervoModuleTest extends LinearOpMode {
                 lastAbsError = absError;
                 // Not turning at all under power: wiring, or MIN_POWER too low.
                 sinceMoving = (power != 0 && Math.abs(rate) < 5) ? sinceMoving + dt : 0;
-                if (sinceErrorGrew > 0.4) {
+                if (!sensorOk) {
+                    status = "I2C read bad (" + badReads + " so far): wheel stopped. Check SDA/SCL/3.3 V/GND.";
+                } else if (sinceErrorGrew > 0.4) {
                     status = "Turning the WRONG way: check SENSOR_SIGN, then flip SERVO_SIGN.";
                 } else if (sinceMoving > 1.5) {
                     status = "Not turning: check the servo's wiring and power, or raise MIN_POWER.";
@@ -265,10 +287,10 @@ public class SwervoModuleTest extends LinearOpMode {
             double tps = motor == null ? 0 : motor.getVelocity();
             if (log != null) {
                 try {
-                    log.write(String.format(Locale.US, "%.4f,%s,%s,%.1f,%.2f,%.2f,%d,%.1f,%.3f,%.3f,%d,%.0f,%.4f,%.1f,%.5f,%.5f,%.3f%n",
+                    log.write(String.format(Locale.US, "%.4f,%s,%s,%.1f,%.2f,%.2f,%d,%.1f,%.3f,%.3f,%d,%.0f,%.4f,%.1f,%.5f,%.5f,%.3f,%d%n",
                             runClock.seconds(), mode, haveAngle ? (fromI2c ? "i2c" : "analog") : "none",
                             target, angle, logError, logSign, rate, servoPower, drivePower, ticks, tps, volts,
-                            dt * 1000, KP, KD, MIN_POWER));
+                            dt * 1000, KP, KD, MIN_POWER, sensorOk ? 1 : 0));
                 } catch (IOException e) {
                     logName = "log write failed: " + e.getMessage();
                     log = null;
@@ -303,6 +325,7 @@ public class SwervoModuleTest extends LinearOpMode {
             addAnalogs(analogs, analogNames);
             addI2cLines();
             telemetry.addData("Loop", "%.0f ms", loopMs);
+            if (fromI2c) telemetry.addData("Bad I2C reads", badReads);
             if (LOG) telemetry.addData("Log", logName);
             if (sensor != null && maxVolts - minVolts > 0.5 && maxVolts > FULL_SCALE_VOLTS + 0.05) {
                 telemetry.addLine(String.format(Locale.US, "The AS5600 reads past %.2f V: raise "
@@ -328,6 +351,10 @@ public class SwervoModuleTest extends LinearOpMode {
             telemetry.addData("Analog " + names.get(i), "%.3f V", analogs.get(i).getVoltage());
         }
     }
+
+    /** The last I2C angle the chip vouched for, and how many readings it didn't. */
+    private double lastGoodSensorDeg = Double.NaN;
+    private int badReads = 0;
 
     /** What the AS5600 said over I2C at the last refresh, as lines to show. */
     private final List<String> i2cLines = new ArrayList<>();

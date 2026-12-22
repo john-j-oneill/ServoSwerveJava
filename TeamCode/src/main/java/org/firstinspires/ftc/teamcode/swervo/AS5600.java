@@ -61,6 +61,32 @@ public class AS5600 extends I2cDeviceSynchDevice<I2cDeviceSynch> {
         return ((b[0] & highMask) << 8) | (b[1] & 0xFF);
     }
 
+    /** One reading: the status and the raw angle, read together. */
+    public static final class Reading {
+        public final int status;
+        public final int raw;
+
+        Reading(int status, int raw) {
+            this.status = status;
+            this.raw = raw;
+        }
+
+        /** The chip sees the magnet: a reading worth steering by (a bad wire reads zeros, which isn't). */
+        public boolean ok() {
+            return magnetDetected(status);
+        }
+
+        public double degrees() {
+            return raw * 360.0 / 4096.0;
+        }
+    }
+
+    /** STATUS, then RAW ANGLE, in one 3-byte read (they're next to each other). */
+    public Reading read() {
+        byte[] b = deviceClient.read(STATUS, 3);
+        return new Reading(b[0] & 0xFF, ((b[1] & 0x0F) << 8) | (b[2] & 0xFF));
+    }
+
     /** 0 to 4095 over a turn, before the zero and range settings. */
     public int rawAngle() {
         return read16(RAW_ANGLE, 0x0F);

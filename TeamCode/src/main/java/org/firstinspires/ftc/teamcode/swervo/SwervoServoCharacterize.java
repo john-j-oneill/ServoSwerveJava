@@ -59,6 +59,9 @@ public class SwervoServoCharacterize extends LinearOpMode {
     private double lastUnwrapped = 0;
     private double rate = 0;
     private double loopMs = 0;
+    /** Whether the last I2C reading was good, and how many weren't. */
+    private boolean lastOk = true;
+    private int badReads = 0;
 
     @Override
     public void runOpMode() {
@@ -119,6 +122,7 @@ public class SwervoServoCharacterize extends LinearOpMode {
         while (opModeIsActive()) {
             telemetry.addLine("DONE. Log: " + logName);
             telemetry.addData("Loop", "%.0f ms", loopMs);
+            telemetry.addData("Bad I2C reads", "%d (skipped; the wheel held still)", badReads);
             telemetry.addLine(Double.isNaN(deadband) ? "It never turned faster than 20 deg/s."
                     : String.format(Locale.US, "Starts turning between %.2f (still) and %.2f (moving): "
                     + "MIN_POWER about there.", stillAt, deadband));
@@ -161,7 +165,7 @@ public class SwervoServoCharacterize extends LinearOpMode {
             read();
             double angle = SwervoSteering.wrap180(unwrapped);
             SwervoSteering.Plan plan = SwervoSteering.plan(angle, target, SwervoModuleTest.ALLOW_FLIP);
-            double power = SwervoSteering.pdPower(plan.errorDeg, rate, SwervoModuleTest.KP, SwervoModuleTest.KD,
+            double power = !lastOk ? 0 : SwervoSteering.pdPower(plan.errorDeg, rate, SwervoModuleTest.KP, SwervoModuleTest.KD,
                     SwervoModuleTest.MIN_POWER, SwervoModuleTest.MAX_POWER, SwervoModuleTest.DEADBAND_DEG);
             servo.setPower(SwervoModuleTest.SERVO_SIGN * power);
             if (Double.isNaN(startError)) startError = plan.errorDeg;
@@ -184,8 +188,19 @@ public class SwervoServoCharacterize extends LinearOpMode {
 
     /** Reads the angle and keeps the unwrapped angle and rate up to date. */
     private void read() {
-        double sensorDeg = i2c != null ? i2c.rawDegrees()
-                : SwervoSteering.sensorDegrees(analog.getVoltage(), SwervoModuleTest.FULL_SCALE_VOLTS);
+        double sensorDeg;
+        if (i2c != null) {
+            // a reading only counts if the chip says it sees the magnet: a bad wire reads zeros
+            AS5600.Reading reading = i2c.read();
+            lastOk = reading.ok();
+            if (!lastOk) {
+                badReads++;
+                return;
+            }
+            sensorDeg = reading.degrees();
+        } else {
+            sensorDeg = SwervoSteering.sensorDegrees(analog.getVoltage(), SwervoModuleTest.FULL_SCALE_VOLTS);
+        }
         double wrapped = SwervoSteering.wheelDegrees(sensorDeg, SwervoModuleTest.ZERO_DEG, SwervoModuleTest.SENSOR_SIGN);
         double t = runClock.seconds();
         if (!Double.isNaN(lastWrapped)) {
