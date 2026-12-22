@@ -73,7 +73,7 @@ public class SwervoModuleTest extends LinearOpMode {
     /** +1 if the sensor's angle goes up as the wheel turns counter-clockwise (from above), else -1. */
     public static int SENSOR_SIGN = 1;
     /** +1 if positive servo power turns the wheel counter-clockwise, else -1. */
-    public static int SERVO_SIGN = 1;
+    public static int SERVO_SIGN = -1;   // measured on the first module (with SENSOR_SIGN +1); flip both together
     /** The AS5600's output over one turn: 0 V up to this (its supply, the hub's 3.3 V). */
     public static double FULL_SCALE_VOLTS = 3.3;
 
