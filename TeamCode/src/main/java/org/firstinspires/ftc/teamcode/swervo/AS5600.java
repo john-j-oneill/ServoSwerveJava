@@ -65,10 +65,15 @@ public class AS5600 extends I2cDeviceSynchDevice<I2cDeviceSynch> {
     public static final class Reading {
         public final int status;
         public final int raw;
+        /** Automatic gain (0 to 128 at 3.3 V: high means a weak field) and the field's magnitude. */
+        public final int agc;
+        public final int magnitude;
 
-        Reading(int status, int raw) {
+        Reading(int status, int raw, int agc, int magnitude) {
             this.status = status;
             this.raw = raw;
+            this.agc = agc;
+            this.magnitude = magnitude;
         }
 
         /**
@@ -89,10 +94,11 @@ public class AS5600 extends I2cDeviceSynchDevice<I2cDeviceSynch> {
         }
     }
 
-    /** STATUS, then RAW ANGLE, in one 3-byte read (they're next to each other). */
+    /** STATUS through MAGNITUDE (0x0B to 0x1C) in one read: status, raw angle, AGC and magnitude together. */
     public Reading read() {
-        byte[] b = deviceClient.read(STATUS, 3);
-        return new Reading(b[0] & 0xFF, ((b[1] & 0x0F) << 8) | (b[2] & 0xFF));
+        byte[] b = deviceClient.read(STATUS, MAGNITUDE + 2 - STATUS);
+        return new Reading(b[0] & 0xFF, ((b[1] & 0x0F) << 8) | (b[2] & 0xFF), b[AGC - STATUS] & 0xFF,
+                ((b[MAGNITUDE - STATUS] & 0x0F) << 8) | (b[MAGNITUDE + 1 - STATUS] & 0xFF));
     }
 
     /** 0 to 4095 over a turn, before the zero and range settings. */

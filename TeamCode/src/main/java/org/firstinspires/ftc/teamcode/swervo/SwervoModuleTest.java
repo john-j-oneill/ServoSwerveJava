@@ -172,7 +172,7 @@ public class SwervoModuleTest extends LinearOpMode {
                         + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".csv");
                 log = new BufferedWriter(new FileWriter(file));
                 log.write("t_s,mode,source,target_deg,angle_deg,error_deg,drive_sign,rate_dps,servo_power,"
-                        + "drive_power,drive_ticks,drive_tps,volts,loop_ms,kp,kd,min_power,sensor_ok\n");
+                        + "drive_power,drive_ticks,drive_tps,volts,loop_ms,kp,kd,min_power,sensor_ok,i2c_status,agc,magnitude\n");
                 logName = file.getAbsolutePath();
             } catch (IOException e) {
                 logName = "couldn't open the log: " + e.getMessage();
@@ -201,6 +201,9 @@ public class SwervoModuleTest extends LinearOpMode {
                 AS5600.Reading reading = i2c.read();
                 sensorOk = reading.ok();
                 weakField = sensorOk && !reading.fieldGood();
+                logStatus = reading.status;
+                logAgc = reading.agc;
+                logMagnitude = reading.magnitude;
                 if (sensorOk) {
                     lastGoodSensorDeg = reading.degrees();
                 } else {
@@ -288,10 +291,10 @@ public class SwervoModuleTest extends LinearOpMode {
             double tps = motor == null ? 0 : motor.getVelocity();
             if (log != null) {
                 try {
-                    log.write(String.format(Locale.US, "%.4f,%s,%s,%.1f,%.2f,%.2f,%d,%.1f,%.3f,%.3f,%d,%.0f,%.4f,%.1f,%.5f,%.5f,%.3f,%d%n",
+                    log.write(String.format(Locale.US, "%.4f,%s,%s,%.1f,%.2f,%.2f,%d,%.1f,%.3f,%.3f,%d,%.0f,%.4f,%.1f,%.5f,%.5f,%.3f,%d,%d,%d,%d%n",
                             runClock.seconds(), mode, haveAngle ? (fromI2c ? "i2c" : "analog") : "none",
                             target, angle, logError, logSign, rate, servoPower, drivePower, ticks, tps, volts,
-                            dt * 1000, KP, KD, MIN_POWER, sensorOk ? 1 : 0));
+                            dt * 1000, KP, KD, MIN_POWER, sensorOk ? 1 : 0, logStatus, logAgc, logMagnitude));
                 } catch (IOException e) {
                     logName = "log write failed: " + e.getMessage();
                     log = null;
@@ -362,6 +365,10 @@ public class SwervoModuleTest extends LinearOpMode {
     private int badReads = 0;
     /** The last good I2C reading had the magnet too weak or too strong (the angle's noisier). */
     private boolean weakField = false;
+    /** The last I2C reading's status, gain and field magnitude, for the log. */
+    private int logStatus = -1;
+    private int logAgc = -1;
+    private int logMagnitude = -1;
 
     /** What the AS5600 said over I2C at the last refresh, as lines to show. */
     private final List<String> i2cLines = new ArrayList<>();
