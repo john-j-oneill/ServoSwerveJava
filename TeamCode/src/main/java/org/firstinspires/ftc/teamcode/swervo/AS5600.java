@@ -71,9 +71,17 @@ public class AS5600 extends I2cDeviceSynchDevice<I2cDeviceSynch> {
             this.raw = raw;
         }
 
-        /** The chip sees the magnet: a reading worth steering by (a bad wire reads zeros, which isn't). */
+        /**
+         * A real reading: the chip always sets one of its magnet bits (detected, too weak or too strong), so a
+         * status with none of them is a failed read (a bad wire reads all zeros).
+         */
         public boolean ok() {
-            return magnetDetected(status);
+            return (status & 0x38) != 0;
+        }
+
+        /** The chip is happy with the magnet's field (not too weak, not too strong). */
+        public boolean fieldGood() {
+            return magnetDetected(status) && !magnetTooWeak(status) && !magnetTooStrong(status);
         }
 
         public double degrees() {

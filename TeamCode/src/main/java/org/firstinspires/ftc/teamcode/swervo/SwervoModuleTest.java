@@ -200,6 +200,7 @@ public class SwervoModuleTest extends LinearOpMode {
             if (fromI2c) {
                 AS5600.Reading reading = i2c.read();
                 sensorOk = reading.ok();
+                weakField = sensorOk && !reading.fieldGood();
                 if (sensorOk) {
                     lastGoodSensorDeg = reading.degrees();
                 } else {
@@ -305,8 +306,8 @@ public class SwervoModuleTest extends LinearOpMode {
             }
             if (sensor != null) {
                 telemetry.addData("Rate", "%.0f deg/s", rate);
-                telemetry.addData("AS5600", "%.3f V  = %.1f deg raw  (seen %.3f to %.3f V)",
-                        volts, sensorDeg, minVolts, maxVolts);
+                telemetry.addData("AS5600 analog", "%.3f V  = %.1f deg  (seen %.3f to %.3f V)",
+                        volts, SwervoSteering.sensorDegrees(volts, FULL_SCALE_VOLTS), minVolts, maxVolts);
             }
             if (haveAngle) {
                 telemetry.addData("ZERO_DEG", "%.1f  (X sets it; put it in the code to keep it)", ZERO_DEG);
@@ -326,6 +327,10 @@ public class SwervoModuleTest extends LinearOpMode {
             addI2cLines();
             telemetry.addData("Loop", "%.0f ms", loopMs);
             if (fromI2c) telemetry.addData("Bad I2C reads", badReads);
+            if (fromI2c && weakField) {
+                telemetry.addLine("Magnet field too weak or strong for the AS5600: steering anyway, but the angle's "
+                        + "noisier. The magnet wants to be about 0.5 to 3 mm from the chip.");
+            }
             if (LOG) telemetry.addData("Log", logName);
             if (sensor != null && maxVolts - minVolts > 0.5 && maxVolts > FULL_SCALE_VOLTS + 0.05) {
                 telemetry.addLine(String.format(Locale.US, "The AS5600 reads past %.2f V: raise "
@@ -355,6 +360,8 @@ public class SwervoModuleTest extends LinearOpMode {
     /** The last I2C angle the chip vouched for, and how many readings it didn't. */
     private double lastGoodSensorDeg = Double.NaN;
     private int badReads = 0;
+    /** The last good I2C reading had the magnet too weak or too strong (the angle's noisier). */
+    private boolean weakField = false;
 
     /** What the AS5600 said over I2C at the last refresh, as lines to show. */
     private final List<String> i2cLines = new ArrayList<>();
