@@ -77,11 +77,12 @@ public class SwervoModuleTest extends LinearOpMode {
     /** The AS5600's output over one turn: 0 V up to this (its supply, the hub's 3.3 V). */
     public static double FULL_SCALE_VOLTS = 3.3;
 
-    public static double KP = 0.006;
+    public static double KP = 0.004;
     /** Damping: power taken off per degree a second the wheel is already turning (toward the target). */
-    public static double KD = 0.0006;
+    public static double KD = 0.001;
     public static double MIN_POWER = 0.08;
-    public static double MAX_POWER = 0.6;
+    /** 0.6 spun it at about 1000 deg/s and it coasted 100 deg after cutting: keep it slower. */
+    public static double MAX_POWER = 0.25;
     public static double DEADBAND_DEG = 2;
     public static boolean ALLOW_FLIP = true;
     public static double DRIVE_SCALE = 0.4;

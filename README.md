@@ -43,6 +43,7 @@ replay, and more) run on a laptop, no robot needed:
 | Replay Auto | Autonomous | Plays a recorded slot back, correcting toward the recorded path. |
 | Swerve Self Test | Autonomous | Runs through every move with no gamepad, then returns to its start. |
 | Swervo Module Test | TeleOp | Bench test for one Swervo module (continuous servo + AS5600): raw and closed-loop steering. |
+| Swervo Servo Characterize | Autonomous | Measures a Swervo servo: speed and coast at several powers, then hold-mode steps. |
 
 ## Swervo modules (in progress)
 
@@ -69,6 +70,12 @@ It also shows every analog input's voltage from init on, and, if the AS5600 is w
 port too and configured there as an **AS5600 Magnetic Encoder** (default name `AS5600`), what the
 chip says: magnet detected or too weak/strong, the raw angle, and what its OUT pin is set to give.
 Steering then uses the I2C angle (`USE_I2C`). The driver is `AS5600.java`.
+
+**Swervo Servo Characterize** (an Autonomous, no gamepad, under 30 s) uses the same names and
+settings. It runs the servo at 0.05 to 0.6 power both ways, 0.6 s each then 0.6 s coasting, and
+reports each step's steady speed and how far it coasts, and roughly where it starts to turn
+(`MIN_POWER`). Then it steps the target through 90, -90, 180 and 0 with the hold gains and reports
+overshoot and settling. Its log is `characterize_<date>_<time>.csv` in the same folder.
 
 Every run logs each loop to `/sdcard/FIRST/swervo_logs/module_test_<date>_<time>.csv` on the hub
 (`LOG` turns it off): time, mode, target, angle, error, rate, servo and drive power, encoder,
