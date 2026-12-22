@@ -10,9 +10,16 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.swerve.Dashboard;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -79,6 +86,8 @@ public class SwervoModuleTest extends LinearOpMode {
     public static boolean ALLOW_FLIP = true;
     public static double DRIVE_SCALE = 0.4;
     public static double STICK_THRESHOLD = 0.5;
+    /** A CSV of every loop, in /sdcard/FIRST/swervo_logs/ on the hub (adb pull it). */
+    public static boolean LOG = true;
 
     private enum Mode { RAW, HOLD }
 
@@ -146,6 +155,25 @@ public class SwervoModuleTest extends LinearOpMode {
         ElapsedTime diagnostics = new ElapsedTime();
         double loopMs = 0;
 
+        BufferedWriter log = null;
+        String logName = "";
+        if (LOG) {
+            try {
+                File folder = new File(AppUtil.FIRST_FOLDER, "swervo_logs");
+                folder.mkdirs();
+                File file = new File(folder, "module_test_"
+                        + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".csv");
+                log = new BufferedWriter(new FileWriter(file));
+                log.write("t_s,mode,source,target_deg,angle_deg,error_deg,drive_sign,rate_dps,servo_power,"
+                        + "drive_power,drive_ticks,drive_tps,volts,loop_ms,kp,kd,min_power\n");
+                logName = file.getAbsolutePath();
+            } catch (IOException e) {
+                logName = "couldn't open the log: " + e.getMessage();
+                log = null;
+            }
+        }
+        ElapsedTime runClock = new ElapsedTime();
+
         while (opModeIsActive()) {
             double dt = Math.max(1e-3, clock.seconds());
             clock.reset();
@@ -180,6 +208,8 @@ public class SwervoModuleTest extends LinearOpMode {
             }
 
             double servoPower;
+            double logError = Double.NaN;
+            int logSign = 1;
             double drivePower;
             String status = "";
             if (mode == Mode.RAW) {
@@ -201,6 +231,8 @@ public class SwervoModuleTest extends LinearOpMode {
                 if (gamepad1.dpad_down) target = 180;
                 if (gamepad1.dpad_right) target = -90;
                 SwervoSteering.Plan plan = SwervoSteering.plan(angle, target, ALLOW_FLIP);
+                logError = plan.errorDeg;
+                logSign = plan.driveSign;
                 // (the error shrinks as the angle moves toward the target, so the wheel's rate counts against it)
                 double power = !haveAngle ? 0 : SwervoSteering.pdPower(plan.errorDeg, rate, KP, KD,
                         MIN_POWER, MAX_POWER, DEADBAND_DEG);
@@ -228,6 +260,19 @@ public class SwervoModuleTest extends LinearOpMode {
             }
 
             if (servo != null) servo.setPower(servoPower);
+            int ticks = motor == null ? 0 : motor.getCurrentPosition();
+            double tps = motor == null ? 0 : motor.getVelocity();
+            if (log != null) {
+                try {
+                    log.write(String.format(Locale.US, "%.4f,%s,%s,%.1f,%.2f,%.2f,%d,%.1f,%.3f,%.3f,%d,%.0f,%.4f,%.1f,%.5f,%.5f,%.3f%n",
+                            runClock.seconds(), mode, haveAngle ? (fromI2c ? "i2c" : "analog") : "none",
+                            target, angle, logError, logSign, rate, servoPower, drivePower, ticks, tps, volts,
+                            dt * 1000, KP, KD, MIN_POWER));
+                } catch (IOException e) {
+                    logName = "log write failed: " + e.getMessage();
+                    log = null;
+                }
+            }
             if (motor != null) motor.setPower(drivePower);
 
             telemetry.addData("Mode", mode == Mode.RAW ? "RAW (A for hold)" : "HOLD (A for raw)");
@@ -246,7 +291,7 @@ public class SwervoModuleTest extends LinearOpMode {
             telemetry.addData("Servo power", "%.2f", servoPower);
             if (motor != null) {
                 telemetry.addData("Drive", "power %.2f   ticks %d   %.0f ticks/s", drivePower,
-                        motor.getCurrentPosition(), motor.getVelocity());
+                        ticks, tps);
             }
             if (!status.isEmpty()) telemetry.addLine(status);
             // the all-sensor diagnostics twice a second, so the steering loop stays fast
@@ -257,6 +302,7 @@ public class SwervoModuleTest extends LinearOpMode {
             addAnalogs(analogs, analogNames);
             addI2cLines();
             telemetry.addData("Loop", "%.0f ms", loopMs);
+            if (LOG) telemetry.addData("Log", logName);
             if (sensor != null && maxVolts - minVolts > 0.5 && maxVolts > FULL_SCALE_VOLTS + 0.05) {
                 telemetry.addLine(String.format(Locale.US, "The AS5600 reads past %.2f V: raise "
                         + "FULL_SCALE_VOLTS to about %.2f.", FULL_SCALE_VOLTS, maxVolts));
@@ -264,6 +310,13 @@ public class SwervoModuleTest extends LinearOpMode {
             telemetry.update();
         }
 
+        if (log != null) {
+            try {
+                log.close();
+            } catch (IOException ignored) {
+                // nothing more to do
+            }
+        }
         if (servo != null) servo.setPower(0);
         if (motor != null) motor.setPower(0);
     }

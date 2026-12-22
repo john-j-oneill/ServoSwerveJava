@@ -70,6 +70,11 @@ port too and configured there as an **AS5600 Magnetic Encoder** (default name `A
 chip says: magnet detected or too weak/strong, the raw angle, and what its OUT pin is set to give.
 Steering then uses the I2C angle (`USE_I2C`). The driver is `AS5600.java`.
 
+Every run logs each loop to `/sdcard/FIRST/swervo_logs/module_test_<date>_<time>.csv` on the hub
+(`LOG` turns it off): time, mode, target, angle, error, rate, servo and drive power, encoder,
+voltage, loop time and the gains. Fetch them with
+`adb pull /sdcard/FIRST/swervo_logs/`.
+
 `SwervoSteering` holds the math (angle from voltage, the shortest turn, the power curve), with
 laptop tests in `SwervoSteeringTest`.
 
