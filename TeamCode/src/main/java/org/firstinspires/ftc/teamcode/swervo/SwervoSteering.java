@@ -77,6 +77,26 @@ public final class SwervoSteering {
         return Math.copySign(magnitude, errorDeg);
     }
 
+    /**
+     * Servo power with damping: proportional to the error, less kD times how
+     * fast the wheel is already turning (degrees a second, the same sense as
+     * the angle), so it brakes as it nears the target instead of overshooting.
+     * Pushing toward the target it's at least minPower (a hobby servo won't
+     * move below some power); braking it may be anything up to maxPower. Zero
+     * inside the deadband.
+     */
+    public static double pdPower(double errorDeg, double rateDegPerS, double kP, double kD,
+                                 double minPower, double maxPower, double deadbandDeg) {
+        if (Math.abs(errorDeg) <= deadbandDeg) {
+            return 0.0;
+        }
+        double u = kP * errorDeg - kD * rateDegPerS;
+        if (Math.signum(u) == Math.signum(errorDeg)) {
+            u = Math.copySign(Math.max(minPower, Math.abs(u)), u);
+        }
+        return Math.max(-maxPower, Math.min(maxPower, u));
+    }
+
     /** The change in angle between two readings, the short way round (for a rate). */
     public static double delta(double fromDeg, double toDeg) {
         return wrap180(toDeg - fromDeg);

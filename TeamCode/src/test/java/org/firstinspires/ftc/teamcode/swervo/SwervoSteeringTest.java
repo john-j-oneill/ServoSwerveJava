@@ -63,6 +63,20 @@ public class SwervoSteeringTest {
     }
 
     @Test
+    public void dampingBrakesAsItNearsTheTarget() {
+        // 30 deg to go, still: pushes like plain P
+        assertEquals(0.18, SwervoSteering.pdPower(30, 0, 0.006, 0.0006, 0.08, 0.6, 2), EPS);
+        // 30 deg to go but already turning toward it at 200 deg/s: pushes less (0.06, lifted to the floor)
+        assertEquals(0.08, SwervoSteering.pdPower(30, 200, 0.006, 0.0006, 0.08, 0.6, 2), EPS);
+        // 10 deg to go at 200 deg/s: brakes (no floor when braking)
+        assertEquals(-0.06, SwervoSteering.pdPower(10, 200, 0.006, 0.0006, 0.08, 0.6, 2), EPS);
+        assertEquals(-0.162, SwervoSteering.pdPower(3, 300, 0.006, 0.0006, 0.08, 0.6, 2), EPS);
+        // the floor pushing toward the target, and nothing inside the deadband
+        assertEquals(0.08, SwervoSteering.pdPower(5, 0, 0.006, 0.0006, 0.08, 0.6, 2), EPS);
+        assertEquals(0, SwervoSteering.pdPower(1, 300, 0.006, 0.0006, 0.08, 0.6, 2), EPS);
+    }
+
+    @Test
     public void rateUsesTheShortWayAcrossTheWrap() {
         assertEquals(20, SwervoSteering.delta(170, -170), EPS);
     }
